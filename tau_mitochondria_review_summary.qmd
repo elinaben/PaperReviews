@@ -1,0 +1,61 @@
+---
+title: "Tau and mitochondria — how tau disrupts mitochondrial function"
+subtitle: "Mechanistic summary (review)"
+author: "Castillo-Casañas & Coria (UNAM), Cell. Mol. Neurobiol. 2026"
+date: 2026-07-07
+format: html
+---
+
+## The paper
+
+Castillo-Casañas Y, Coria R, et al. *Tau and mitochondria* (review). Cellular and
+Molecular Neurobiology 46:3 (2026). **Type: review article.**
+
+## Summary in brief
+
+Tau (encoded by **MAPT**) is best known as a microtubule-stabilizing protein, but
+this review argues it is also a **direct disruptor of mitochondria**. Its
+intrinsically disordered structure and heavy post-translational modification let
+it interact with many mitochondrial components. Tau is found at the **outer
+mitochondrial membrane, intermembrane space, and matrix**.
+
+**Isoform background.** Six isoforms from alternative splicing (0/1/2N inserts;
+**3R vs 4R** repeats). **4R** binds/stabilizes microtubules more strongly; **3R**
+is more prone to **oligomerization** — differences that shape aggregation and PTM
+patterns.
+
+## How tau disrupts mitochondria (the mechanisms)
+
+- **Bioenergetics.** Disrupts the **electron transport chain**, **inhibits ATP
+  synthase**, and **lowers ATP production** → neuronal energy deficit.
+- **Transport & distribution.** Destabilizes **microtubule-based trafficking**,
+  impairing **axonal transport** and the proper **distribution** of mitochondria.
+- **Morphology (fission/fusion).** Disrupts **fission–fusion dynamics** that
+  control mitochondrial shape and network health.
+- **Quality control.** Alters **mitophagy** and **mitochondria–nucleus
+  signaling**.
+- **Calcium & redox.** Dysregulates **calcium buffering** and raises **reactive
+  oxygen species (ROS)**.
+
+**Net effect:** synaptic dysfunction, oxidative stress, and mitochondrial damage
+— establishing **tau as a central mediator of mitochondrial dysfunction** in
+neurodegeneration.
+
+$$\text{tau (MAPT)} \rightarrow \text{OMM / IMS / matrix} \rightarrow \{\downarrow \text{ETC/ATP},\; \downarrow \text{transport},\; \text{fission-fusion},\; \downarrow \text{mitophagy},\; \uparrow \text{Ca}^{2+}/\text{ROS}\} \rightarrow \text{neurodegeneration}$$
+
+## Key Takeaway
+
+Tau's pathology is **not limited to microtubules**: it acts *inside and on*
+mitochondria to cripple energy production, transport, morphology, and quality
+control. This positions **mitochondrial dysfunction as a core, tau-driven arm**
+of tauopathy — and a broad target space for intervention.
+
+## Link to the other reviews
+
+The **transport** strand of this review connects directly to the truncated-tau
+study (`truncated_tau_mitochondria_summary.qmd`), which pins one mechanism down
+to the mitochondrial motor-adaptor **TRAK2**. It also complements the axonal
+transport papers — tau impairing motor-driven trafficking of cargoes
+(`kinesin_dynein_tau_summary.qmd`) and the tau↔**p150Glued/dynactin** interaction
+(`tau_dynactin_interaction_summary.qmd`) — extending the same theme
+(**tau breaks axonal transport**) to the specific cargo of **mitochondria**.

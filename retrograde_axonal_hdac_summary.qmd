@@ -1,0 +1,84 @@
+---
+title: "p75NTR retrograde death signaling requires p150Glued deacetylation by axonal HDAC1"
+subtitle: "Mechanistic summary"
+author: "Pathak et al. (Carter lab), Dev. Cell 2018"
+date: 2026-07-06
+format: html
+---
+
+## The paper
+
+Pathak A, Stanley EM, Hickman FE, … Casaccia P, Burnette DT, Carter BD.
+*Retrograde Degenerative Signaling Mediated by the p75 Neurotrophin Receptor
+Requires p150Glued Deacetylation by Axonal HDAC1.* Developmental Cell 46:376–387
+(2018).
+
+## Mechanism in brief
+
+**Trigger.** At the distal axon, either **trophic factor deprivation** (NGF
+withdrawal) or **ligand binding** (e.g. BDNF, proNGF) to **p75NTR** generates a
+*retrograde pro-apoptotic (degenerative) signal*.
+
+**Signal generation.** Activated p75NTR undergoes **regulated proteolysis** by
+**α-secretase (ADAM17/TACE)** then the **γ-secretase** complex, releasing the
+**p75NTR intracellular domain (p75ICD)** — this ICD *is* the retrograde death
+signal.
+
+**Transport (the paper's key discovery).** p75ICD is packaged into
+**multivesicular bodies (CD63⁺ MVBs)** and carried back to the soma by the
+**dynein/dynactin** motor. **HDAC1** is constitutively present in sympathetic
+axons (an unconventional, non-nuclear role) and **deacetylates the dynactin
+subunit p150Glued**; deacetylated p150Glued binds **dynein** more strongly,
+enabling efficient **retrograde transport** of the signal.
+
+**What happens.** The p75ICD signal reaches the **cell body → phospho-c-Jun /
+JNK (DLK–JNK) activation → apoptosis** (neurodegeneration).
+
+$$\text{TFD or p75NTR ligand (axon)} \rightarrow \alpha/\gamma\text{-secretase} \rightarrow \textbf{p75ICD} \xrightarrow[\text{HDAC1 deacetylates p150Glued}]{\text{MVB + dynein/dynactin}} \text{soma} \rightarrow \text{JNK/c-Jun} \rightarrow \text{apoptosis}$$
+
+## Experimental system
+
+- **Neurons:** primary **sympathetic neurons** from **rat superior cervical
+  ganglia (SCG)**.
+- **Setup:** **microfluidic / compartmentalized chambers** that physically
+  separate **distal axons** from **cell bodies**, so stimuli (BDNF, NGF
+  withdrawal) and drugs can be applied to axons alone while apoptosis is read out
+  in the soma.
+- **Tools:** GFP-/mCherry-tagged p75NTR (lentivirus, electroporation); ATTO-550
+  anti-p75NTR-ECD labeling; acetyl-lysine immunoprecipitation + mass spectrometry
+  to identify axonal acetylated proteins.
+
+## Key manipulations / evidence
+
+| Manipulation | Effect | Interpretation |
+|---|---|---|
+| **α-/γ-secretase inhibition** | blocks p75ICD release | ICD generation is required for the death signal |
+| **Axonal HDAC1 knockdown (shRNA)** | **prevents** BDNF-induced apoptosis | axonal HDAC1 is required for retrograde death signaling (specific to HDAC1, not other HDACs) |
+| **Colchicine (disrupts microtubules)** | blocks retrograde phospho-c-Jun in soma | confirms a microtubule-dependent retrograde transport step |
+| **p150Glued deacetylation** | enhances p150Glued–dynein binding | the molecular event that licenses retrograde transport |
+
+## Key Takeaway
+
+The study defines the **p75NTR intracellular domain (p75ICD) as a bona fide
+retrograde degenerative signal**, and uncovers a **non-canonical, cytoplasmic
+role for HDAC1** in axons: by **deacetylating p150Glued**, HDAC1 strengthens
+dynactin–dynein coupling and thereby drives retrograde transport of the death
+signal to the soma. This reveals **p150Glued (de)acetylation as a general
+mechanism for regulating axonal transport** — and a potential node for
+intervening in developmental and pathological neurodegeneration.
+
+## Link to the P301S / RhoA-ROCK paper
+
+Both studies converge on **p75NTR as a death-promoting receptor**, but via
+distinct downstream arms: here the **death-domain ICD → retrograde transport →
+JNK/apoptosis** axis in developing sympathetic axons, versus the
+**death-domain → RhoGDI → RhoA/ROCK → Tau hyperphosphorylation** axis in the AD
+tauopathy work. (See `p75NTR_RhoAROCK_Carlos_summary.qmd`.)
+
+**On p150Glued / dynactin:** the deacetylation of **p150Glued** described here is
+the *same dynactin subunit* that gates dynein-driven retrograde transport in the
+kinesin/dynein paper — there, **tau** competes with the dynein–dynactin complex
+for the microtubule. Together they show p150Glued/dynactin as a **regulated
+checkpoint** for retrograde transport (chemical control via HDAC1 acetylation
+here; mechanical/steric control via tau there). See
+`kinesin_dynein_tau_summary.qmd`.

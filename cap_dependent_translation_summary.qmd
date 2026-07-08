@@ -1,0 +1,52 @@
+---
+title: "Cap-dependent translation inhibitors (rocaglates) remodel the translation machinery and translatome"
+subtitle: "Mechanistic summary"
+author: "Ho et al. (Schatz lab), Cell Reports 2021"
+date: 2026-07-07
+format: html
+---
+
+## The paper
+
+Ho JJD, Cunningham TA, Manara P, … Lee S, Schatz JH. *Proteomics reveal
+cap-dependent translation inhibitors remodel the translation machinery and
+translatome.* Cell Reports 37:109806 (2021).
+
+## Summary in brief
+
+**Drug class.** **Rocaglates** are **cap-dependent translation-initiation
+inhibitors**, first identified as inhibitors of the RNA helicase **eIF4A**. The
+first-in-class member **zotatifin** is in clinical trials (cancer and COVID-19).
+The paper asks what these drugs *actually* do to a cell at the proteomic level.
+
+**Approach (proteomics).** Two mass-spectrometry methods:
+
+- **TMT-pSILAC** — measures the **translatome** (which proteins are newly
+  synthesized).
+- **MATRIX** — measures the **active translation machinery** (which translation
+  factors are engaged on ribosomes, via ribosome-density fractionation +
+  isotopic labeling).
+
+## Key findings / mechanism
+
+- **Not simple "translational inhibition."** Rocaglates **both inhibit and
+  activate** different protein-synthesis factors; the downstream translatome
+  shows **substantial translational *activation*** (many proteins go **up**, not
+  just down).
+- **A new cytotoxic mechanism.** Rocaglates induce **eEF1ε1-dependent,
+  proapoptotic GEF-H1 → RHOA → JNK signaling** in cancer cells — an anti-survival
+  pathway driven by the *upregulated* proteins, not just by blocking translation.
+- **eIF4A is not the whole story.** The **cytotoxicity is NOT reproduced by eIF4A
+  silencing**, indicating the drugs cause a **broader translational adaptation**
+  than the accepted eIF4A-only model — the authors argue this **urges
+  re-evaluation** of how these compounds are thought to work.
+
+$$\text{rocaglates} \rightarrow \text{remodel translation machinery + translatome} \rightarrow \text{eEF1}\varepsilon1 \rightarrow \text{GEF-H1} \rightarrow \text{RHOA} \rightarrow \text{JNK} \rightarrow \text{apoptosis (cancer cells)}$$
+
+## Key Takeaway
+
+Cap-dependent translation inhibitors don't merely switch protein synthesis off —
+they **reprogram** it, and part of their anti-cancer cytotoxicity comes from
+**newly upregulated proteins** activating a **GEF-H1/RHOA/JNK** proapoptotic
+program. Because this effect is **independent of eIF4A knockdown**, the classic
+"eIF4A inhibitor" label understates the drugs' true mechanism.

@@ -1,0 +1,75 @@
+---
+title: "Tau binds the dynactin p150 subunit — a direct link to axonal transport"
+subtitle: "Mechanistic summary"
+author: "Magnani et al. (Spillantini/Goedert), EMBO J 2007"
+date: 2026-07-06
+format: html
+---
+
+## The paper
+
+Magnani E, Fan J, Gasparini L, … Goedert M, Amos LA, Spillantini MG.
+*Interaction of tau protein with the dynactin complex.* The EMBO Journal
+26:4546–4554 (2007).
+
+## Summary in brief
+
+This paper shows, for the first time, a **direct physical interaction between tau
+and dynactin** — providing a molecular reason why tau dysfunction disrupts axonal
+transport.
+
+- **The interaction.** The **N-terminal projection domain of tau** (exons 1–4)
+  binds directly to the **C-terminus of the p150 (p150Glued / DCTN1) subunit** of
+  the dynactin complex.
+- **How it was found.** A **bacterial two-hybrid screen** of a human brain cDNA
+  library (bait = tau exons 1–4) picked out p150; confirmed by **in vitro
+  GST/His-tagged pulldown** assays with recombinant fragments.
+- **Functional consequence.** Tau **enhances the attachment of dynactin to
+  microtubules** — i.e. tau helps **recruit p150/dynactin onto the MT track**.
+  Tau and p150 **extensively colocalize**.
+
+$$\text{tau N-terminal projection domain} \;\longleftrightarrow\; \text{C-terminus of dynactin p150(Glued)} \;\Rightarrow\; \uparrow \text{dynactin binding to microtubules}$$
+
+## The disease connection (mutations)
+
+- **R5 (tau exon 1) mutation.** A conserved **arginine at position 5** in the tau
+  N-terminus — mutated in patients with **FTDP-17 / dementia / progressive
+  supranuclear palsy** — **impairs tau's binding to dynactin**. So a disease
+  mutation directly weakens the tau–p150 link.
+- **P301S transgenic mice.** In mice expressing human tau with the **P301S**
+  MT-binding-domain mutation, **tau and p150 are abnormally distributed** in
+  **retinal ganglion cell (RGC) axons** — a tissue-level readout of disrupted
+  tau–dynactin organization.
+
+**Take-home:** tau is not just a passive MT stabilizer — through its projection
+domain it **directly engages the dynactin transport machinery**, and
+tauopathy-causing mutations perturb this, implicating **transport failure** in
+tauopathy pathogenesis.
+
+## Experimental system
+
+- **Binding:** bacterial two-hybrid screen; recombinant **GST-tau** /
+  **His-p150** fragment pulldowns to map the interacting domains.
+- **Localization:** colocalization of tau and p150; MT-binding assays showing tau
+  enhances dynactin–MT attachment.
+- **In vivo:** **P301S** human-tau transgenic mouse **retinal ganglion cell
+  axons**.
+
+## How this ties the whole set together
+
+This paper is the **molecular hinge** between the other three reviews — it names
+the exact tau↔p150Glued contact the others depend on:
+
+| Paper | What it shows about tau / p150Glued–dynactin |
+|---|---|
+| **This paper** (Magnani 2007) | Tau's **N-terminal projection domain binds p150Glued directly**; tau recruits dynactin to MTs; FTDP-17 (R5) and **P301S** mutations disrupt it |
+| **Kinesin/dynein transport** (Beaudet 2024) | Tau on the MT modulates **dynein–dynactin(p150Glued)** motility and force — cargo-specific braking (`kinesin_dynein_tau_summary.qmd`) |
+| **Retrograde HDAC1** (Pathak 2018) | **HDAC1 deacetylates p150Glued** to switch on dynein coupling and retrograde transport of the p75ICD death signal (`retrograde_axonal_hdac_summary.qmd`) |
+| **P301S / RhoA-ROCK** (Liao 2024) | Same **P301S** tauopathy model; p75NTR→RhoA/ROCK drives **tau hyperphosphorylation** (`p75NTR_RhoAROCK_Carlos_summary.qmd`) |
+
+**The unifying picture:** **p150Glued/dynactin is the convergence point.** Its
+engagement with dynein and with the microtubule is controlled on multiple axes —
+**direct tau binding** (this paper), **acetylation state** (HDAC1, Pathak),
+and **steric competition by tau along the track** (Beaudet). Tauopathy mutations
+(R5, **P301S**) that disturb the tau–p150Glued relationship therefore plausibly
+converge on **failed axonal transport** as a driver of neurodegeneration.

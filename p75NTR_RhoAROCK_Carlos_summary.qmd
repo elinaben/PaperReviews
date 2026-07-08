@@ -1,0 +1,91 @@
+---
+title: "p75NTR → RhoA/ROCK signaling in Alzheimer's Tauopathy"
+subtitle: "Mechanistic summary"
+author: "Liao, Xie & Ibáñez"
+date: 2026-07-06
+format: html
+---
+
+## The paper
+
+Liao K, Xie M, Ibáñez CF. *p75 neurotrophin receptor signaling through the
+RhoA/ROCK pathway contributes to Alzheimer's Disease Tauopathy.*
+
+## Mechanism in brief
+
+**Trigger (ligand/receptor).** Myelin-derived ligands (e.g. myelin-associated
+glycoprotein, MAG) engage the **p75 neurotrophin receptor (p75NTR)**.
+
+**Pathway.** Ligand-bound p75NTR activates **RhoA** (via release of RhoGDI
+through the receptor's death domain) → **RhoA/ROCK** signaling. Active **ROCK**,
+together with **GSK3β**, are the two main kinases that **hyper-phosphorylate Tau**.
+
+**What happens.** Hyper-phosphorylated Tau aggregates into **neurofibrillary
+tangles (NFTs)**, driving gliosis, synapse loss, neurodegeneration, and cognitive
+(spatial learning/memory) impairment.
+
+$$\text{MAG} \rightarrow \text{p75NTR} \rightarrow \text{RhoA/ROCK} \;(+\;\text{GSK3}\beta) \rightarrow \text{p-Tau} \rightarrow \text{NFTs} \rightarrow \text{neurodegeneration}$$
+
+## Experimental system
+
+- **Ligand used in experiments:** **MAG (myelin-associated glycoprotein)**, a
+  myelin-derived ligand that also binds **p75NTR**. Applied to neurons, MAG
+  increased ROCK activity and Tau phosphorylation in P301S neurons expressing WT
+  p75NTR or p75C259A, but not in those expressing p75ΔDD or p75KKEA. (The RhoA
+  activator LPA and the RhoA/ROCK inhibitors Rhosin/Fasudil were used as
+  pharmacological controls.)
+- **Neurons in culture:** primary **cerebral cortical** and **hippocampal**
+  neurons from **E17.5 P301S** embryos (or WT neurons infected with AAV-DJ-P301S).
+- **Quantified *in vivo*:** **hippocampus** and **cerebral cortex** (piriform
+  cortex) of **9-month-old P301S mice**.
+
+## The genetic evidence (mutations)
+
+Tested in **P301S mice** (a Tau-mutant model of AD tauopathy):
+
+| p75NTR variant | Defect | RhoA/ROCK signaling | Outcome |
+|---|---|---|---|
+| **p75ΔDD** | lacks the death domain | disrupted | **Protected** — ↓ p-Tau, ↓ NFTs, ↓ gliosis, preserved synapses & cognition |
+| **p75KKEA** | cannot bind RhoGDI | disrupted | **Protected** — same as above |
+| **p75C259A** | unresponsive to neurotrophins, but *still* signals RhoA via myelin ligands | intact | **No protection** |
+
+**p75KKEA is RhoA-specific.** Unlike p75ΔDD (which deletes the whole death domain
+and abolishes *all* DD-dependent signaling), **p75KKEA only prevents RhoGDI
+binding** — so it uncouples the receptor from **RhoA** while **leaving NF-κB and
+JNK/caspase-3 signaling intact**. This makes it the cleanest test that the
+protection is specifically due to loss of **RhoA signaling**. (Notably, p75ΔDD was
+slightly *more* effective than p75KKEA at reducing Tau pathology; the authors
+attribute the extra benefit to loss of **JNK** activation, which p75KKEA can still
+do.)
+
+## On total Tau levels
+
+> "Total MAPT mRNA and Tau protein levels were unchanged across all genotypes
+> (Fig. S2A-C), indicating that the observed differences in P-Tau and NFT burden
+> resulted from altered Tau phosphorylation and aggregation rather than Tau
+> expression."
+
+**Note (our findings):** Interesting, because in our data **MAPT translation is
+upregulated** — contrasting with the paper's report of unchanged MAPT mRNA and
+Tau protein across genotypes.
+
+## Synapse loss
+
+P301S (Tau mutation) causes **synapse loss** — reduced pre- and post-synaptic
+markers (**Synapsin I** and **PSD95**) in hippocampal synaptosome fractions of
+9-month-old mice. The **p75ΔDD** mutant **ameliorated** this loss, rescuing both
+Synapsin I and PSD95 back toward control levels (confirmed regionally by
+Synapsin I immunohistochemistry). Total synaptic-protein levels were unchanged,
+so this reflects genuine synapse loss rather than altered expression.
+
+**Note:** This illustrates that a mutation in **Tau** alone can have a direct
+impact on **synapses** — and that this synaptic damage runs, at least in part,
+through the p75NTR death-domain / RhoA-ROCK arm (since removing the death domain
+rescues it).
+
+## Key Takeaway
+
+The neuroprotection tracks with **loss of RhoA/ROCK signaling**, not loss of
+neurotrophin responsiveness (C259A keeps RhoA signaling and is not protective).
+This pinpoints the **p75NTR → RhoA/ROCK arm** as the driver of Tau
+hyperphosphorylation, making it a candidate therapeutic target in AD tauopathy.

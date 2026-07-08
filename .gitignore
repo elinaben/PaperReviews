@@ -1,0 +1,9 @@
+# Copyrighted article PDFs — these are not ours; never publish them
+*.pdf
+
+# Figures extracted from papers — copyrighted; keep out of the public repo
+Figures/
+
+# Python / scratch
+__pycache__/
+*.pyc

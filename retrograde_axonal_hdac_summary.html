@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>p75NTR retrograde death signaling requires p150Glued deacetylation by axonal HDAC1</title><style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--accent:#7b2d8e;--line:#e5e5e5;--box:#f7f5f9;--code:#f0f0f2}
+@media(prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#e8e8ea;--muted:#a0a0a8;--accent:#c792ea;--line:#2c2c34;--box:#1e1e26;--code:#22222a}}
+*{box-sizing:border-box}
+body{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 5rem;background:var(--bg);color:var(--fg);
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .3rem;color:var(--accent)}
+.subtitle{color:var(--muted);font-size:1.05rem;margin:0 0 .2rem}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 2rem;border-bottom:1px solid var(--line);padding-bottom:1.2rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .8rem;padding-top:.3rem;border-top:1px solid var(--line);padding-top:1.4rem}
+h2:first-of-type{border-top:none;padding-top:0}
+a{color:var(--accent)}
+strong{color:var(--fg)}
+blockquote{margin:1rem 0;padding:.6rem 1.1rem;border-left:3px solid var(--accent);background:var(--box);
+border-radius:0 6px 6px 0;color:var(--fg);font-style:italic}
+code{background:var(--code);padding:.12em .4em;border-radius:4px;font-size:.9em}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.flow{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0;
+font-size:1rem;line-height:2;text-align:center}
+.flow sub{font-size:.72em;color:var(--muted);font-style:italic}
+.back{display:inline-block;margin-bottom:1.5rem;font-size:.9rem;text-decoration:none}
+</style></head><body>
+<a class="back" href="summaries.html">&larr; All summaries</a>
+<h1>p75NTR retrograde death signaling requires p150Glued deacetylation by axonal HDAC1</h1>
+<p class="subtitle">Mechanistic summary</p>
+<p class="meta">Pathak et al. (Carter lab), Dev. Cell 2018 &middot; 2026-07-06</p>
+<h2>The paper</h2>
+<p>Pathak A, Stanley EM, Hickman FE, … Casaccia P, Burnette DT, Carter BD.
+<em>Retrograde Degenerative Signaling Mediated by the p75 Neurotrophin Receptor
+Requires p150Glued Deacetylation by Axonal HDAC1.</em> Developmental Cell 46:376–387
+(2018).</p>
+<h2>Mechanism in brief</h2>
+<p><strong>Trigger.</strong> At the distal axon, either <strong>trophic factor deprivation</strong> (NGF
+withdrawal) or <strong>ligand binding</strong> (e.g. BDNF, proNGF) to <strong>p75NTR</strong> generates a
+<em>retrograde pro-apoptotic (degenerative) signal</em>.</p>
+<p><strong>Signal generation.</strong> Activated p75NTR undergoes <strong>regulated proteolysis</strong> by
+<strong>α-secretase (ADAM17/TACE)</strong> then the <strong>γ-secretase</strong> complex, releasing the
+<strong>p75NTR intracellular domain (p75ICD)</strong> — this ICD <em>is</em> the retrograde death
+signal.</p>
+<p><strong>Transport (the paper's key discovery).</strong> p75ICD is packaged into
+<strong>multivesicular bodies (CD63⁺ MVBs)</strong> and carried back to the soma by the
+<strong>dynein/dynactin</strong> motor. <strong>HDAC1</strong> is constitutively present in sympathetic
+axons (an unconventional, non-nuclear role) and <strong>deacetylates the dynactin
+subunit p150Glued</strong>; deacetylated p150Glued binds <strong>dynein</strong> more strongly,
+enabling efficient <strong>retrograde transport</strong> of the signal.</p>
+<p><strong>What happens.</strong> The p75ICD signal reaches the <strong>cell body → phospho-c-Jun /
+JNK (DLK–JNK) activation → apoptosis</strong> (neurodegeneration).</p>
+<div class="flow">TFD or p75NTR ligand (axon) → α/γ-secretase → <strong>p75ICD</strong> →<sub>(MVB + dynein/dynactin; text{HDAC1 deacetylates p150Glued)</sub> } soma → JNK/c-Jun → apoptosis</div>
+
+<h2>Experimental system</h2>
+<ul>
+<li><strong>Neurons:</strong> primary <strong>sympathetic neurons</strong> from <strong>rat superior cervical
+  ganglia (SCG)</strong>.</li>
+<li><strong>Setup:</strong> <strong>microfluidic / compartmentalized chambers</strong> that physically
+  separate <strong>distal axons</strong> from <strong>cell bodies</strong>, so stimuli (BDNF, NGF
+  withdrawal) and drugs can be applied to axons alone while apoptosis is read out
+  in the soma.</li>
+<li><strong>Tools:</strong> GFP-/mCherry-tagged p75NTR (lentivirus, electroporation); ATTO-550
+  anti-p75NTR-ECD labeling; acetyl-lysine immunoprecipitation + mass spectrometry
+  to identify axonal acetylated proteins.</li>
+</ul>
+<h2>Key manipulations / evidence</h2>
+<table>
+<thead>
+<tr>
+<th>Manipulation</th>
+<th>Effect</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>α-/γ-secretase inhibition</strong></td>
+<td>blocks p75ICD release</td>
+<td>ICD generation is required for the death signal</td>
+</tr>
+<tr>
+<td><strong>Axonal HDAC1 knockdown (shRNA)</strong></td>
+<td><strong>prevents</strong> BDNF-induced apoptosis</td>
+<td>axonal HDAC1 is required for retrograde death signaling (specific to HDAC1, not other HDACs)</td>
+</tr>
+<tr>
+<td><strong>Colchicine (disrupts microtubules)</strong></td>
+<td>blocks retrograde phospho-c-Jun in soma</td>
+<td>confirms a microtubule-dependent retrograde transport step</td>
+</tr>
+<tr>
+<td><strong>p150Glued deacetylation</strong></td>
+<td>enhances p150Glued–dynein binding</td>
+<td>the molecular event that licenses retrograde transport</td>
+</tr>
+</tbody>
+</table>
+<h2>Key Takeaway</h2>
+<p>The study defines the <strong>p75NTR intracellular domain (p75ICD) as a bona fide
+retrograde degenerative signal</strong>, and uncovers a <strong>non-canonical, cytoplasmic
+role for HDAC1</strong> in axons: by <strong>deacetylating p150Glued</strong>, HDAC1 strengthens
+dynactin–dynein coupling and thereby drives retrograde transport of the death
+signal to the soma. This reveals <strong>p150Glued (de)acetylation as a general
+mechanism for regulating axonal transport</strong> — and a potential node for
+intervening in developmental and pathological neurodegeneration.</p>
+<h2>Link to the P301S / RhoA-ROCK paper</h2>
+<p>Both studies converge on <strong>p75NTR as a death-promoting receptor</strong>, but via
+distinct downstream arms: here the <strong>death-domain ICD → retrograde transport →
+JNK/apoptosis</strong> axis in developing sympathetic axons, versus the
+<strong>death-domain → RhoGDI → RhoA/ROCK → Tau hyperphosphorylation</strong> axis in the AD
+tauopathy work. (See <code>p75NTR_RhoAROCK_Carlos_summary.qmd</code>.)</p>
+<p><strong>On p150Glued / dynactin:</strong> the deacetylation of <strong>p150Glued</strong> described here is
+the <em>same dynactin subunit</em> that gates dynein-driven retrograde transport in the
+kinesin/dynein paper — there, <strong>tau</strong> competes with the dynein–dynactin complex
+for the microtubule. Together they show p150Glued/dynactin as a <strong>regulated
+checkpoint</strong> for retrograde transport (chemical control via HDAC1 acetylation
+here; mechanical/steric control via tau there). See
+<code>kinesin_dynein_tau_summary.qmd</code>.</p>
+</body></html>

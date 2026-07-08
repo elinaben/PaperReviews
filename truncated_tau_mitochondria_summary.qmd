@@ -1,0 +1,72 @@
+---
+title: "Truncated (caspase-cleaved) tau blocks mitochondrial transport via TRAK2"
+subtitle: "Mechanistic summary"
+author: "Quintanilla et al., Front. Cell. Neurosci. 2020"
+date: 2026-07-07
+format: html
+---
+
+## The paper
+
+Quintanilla RA, Tapia-Monsalves C, Vergara EH, Pérez MJ, Aranguiz A. *Truncated
+Tau Induces Mitochondrial Transport Failure Through the Impairment of TRAK2
+Protein and Bioenergetics Decline in Neuronal Cells.* Frontiers in Cellular
+Neuroscience 14:175 (2020). **Type: original research.**
+
+## The tau form studied
+
+**Caspase-3–cleaved tau** — a **truncated, AD-relevant** tau fragment (tau is cut
+by caspase-3 during AD). Prior work by this group showed it drives **mitochondrial
+fragmentation** (with reduced **Opa1**) and **fewer moving mitochondria** in
+neurites — this paper asks *how*.
+
+## Mechanism in brief
+
+**Question.** Does truncated tau impair mitochondrial transport by acting on the
+**motors** (kinesin-1/KIF5, dynein) or on the **mitochondrial adaptor proteins**
+(RhoT1/T2 [Miro], syntaphilin, **TRAK2**)?
+
+**Findings.**
+
+- **Mitochondria pile up in the soma.** Neurons expressing caspase-cleaved tau
+  show mitochondria **accumulating in the cell body** (failed distribution into
+  processes).
+- **Bioenergetic collapse.** Membrane-potential **depolarization**, **oxidative
+  stress**, and a significant **drop in ATP** production.
+- **The motors are fine.** **Kinesin-1 (KIF5) and dynein** were **unchanged** in
+  expression, localization, and binding to mitochondria — so the defect is *not*
+  in the motors themselves.
+- **TRAK2 is the hit.** Truncated tau **decreased total TRAK2 expression**
+  (without affecting RhoT1/T2 or syntaphilin), yet **increased TRAK2's
+  association with mitochondria** — an aberrant, dysregulated adaptor state.
+
+**Model.** Caspase-cleaved tau → **abnormal TRAK2–mitochondria binding** +
+**reduced ATP** available to power movement → **mitochondrial transport failure**
+and somal accumulation.
+
+$$\text{caspase-3–cleaved tau} \rightarrow \{\downarrow \text{TRAK2 level},\; \uparrow \text{TRAK2–mito binding},\; \downarrow \text{ATP}\} \rightarrow \text{transport failure} \rightarrow \text{mito trapped in soma}$$
+
+## Experimental system
+
+- **Constructs:** GFP, **GFP–full-length tau**, **GFP–caspase-3–cleaved tau**.
+- **Cells:** rat **primary hippocampal neurons** and **immortalized cortical
+  neurons (CN 1.4)**.
+- **Readouts:** mitochondrial distribution/transport imaging; membrane potential,
+  ROS, ATP assays; expression/localization/binding of motors and adaptors.
+
+## Key Takeaway
+
+Truncated tau doesn't break the motors — it **breaks the coupling**. By
+**dysregulating the adaptor TRAK2** and **starving transport of ATP**, caspase-
+cleaved tau **strands mitochondria in the soma**, linking AD-relevant tau
+cleavage to the **mitochondrial transport failure** seen in tauopathy.
+
+## Link to the other reviews
+
+This is the **specific mechanism** behind the "impaired mitochondrial transport"
+point in the tau–mitochondria review (`tau_mitochondria_review_summary.qmd`). It
+also parallels the general axonal-transport story: where
+`kinesin_dynein_tau_summary.qmd` shows tau braking motors *on the microtubule*,
+here tau acts through the **cargo-adaptor (TRAK2)** instead — two complementary
+ways tau derails transport. (Compare the **p150Glued/dynactin** adaptor axis in
+`tau_dynactin_interaction_summary.qmd` and `retrograde_axonal_hdac_summary.qmd`.)

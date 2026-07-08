@@ -1,0 +1,466 @@
+#!/usr/bin/env python3
+import re, os, json, markdown
+
+# Build all .qmd summaries in this folder into HTML, plus an index.html linking them.
+# Run from anywhere:  python3 build.py
+FOLDER = os.path.dirname(os.path.abspath(__file__))
+
+def parse_frontmatter(text):
+    meta = {}
+    m = re.match(r'^---\s*\n(.*?)\n---\s*\n', text, re.S)
+    body = text
+    if m:
+        fm = m.group(1)
+        body = text[m.end():]
+        for line in fm.splitlines():
+            if ':' in line:
+                k, v = line.split(':', 1)
+                meta[k.strip()] = v.strip().strip('"')
+    return meta, body
+
+def render_math(body):
+    # Convert $$...$$ display-math arrow flows into readable HTML (no external deps)
+    def conv(m):
+        s = m.group(1)
+        s = re.sub(r'\\xrightarrow\[(.*?)\]\{(.*?)\}', r' →<sub>(\2; \1)</sub> ', s)
+        s = re.sub(r'\\xrightarrow\{(.*?)\}', r' →<sub>(\1)</sub> ', s)
+        s = s.replace(r'\rightarrow', '→')
+        s = re.sub(r'\\textbf\{(.*?)\}', r'<strong>\1</strong>', s)
+        s = re.sub(r'\\text\{(.*?)\}', r'\1', s)
+        s = (s.replace(r'\alpha', 'α').replace(r'\beta', 'β').replace(r'\gamma', 'γ'))
+        s = s.replace(r'\;', ' ').replace(r'\,', ' ').replace('\\', '')
+        s = re.sub(r'\s+', ' ', s).strip()
+        return f'<div class="flow">{s}</div>'
+    return re.sub(r'\$\$(.*?)\$\$', conv, body, flags=re.S)
+
+CSS = """
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--accent:#7b2d8e;--line:#e5e5e5;--box:#f7f5f9;--code:#f0f0f2}
+@media(prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#e8e8ea;--muted:#a0a0a8;--accent:#c792ea;--line:#2c2c34;--box:#1e1e26;--code:#22222a}}
+*{box-sizing:border-box}
+body{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 5rem;background:var(--bg);color:var(--fg);
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .3rem;color:var(--accent)}
+.subtitle{color:var(--muted);font-size:1.05rem;margin:0 0 .2rem}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 2rem;border-bottom:1px solid var(--line);padding-bottom:1.2rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .8rem;padding-top:.3rem;border-top:1px solid var(--line);padding-top:1.4rem}
+h2:first-of-type{border-top:none;padding-top:0}
+a{color:var(--accent)}
+strong{color:var(--fg)}
+blockquote{margin:1rem 0;padding:.6rem 1.1rem;border-left:3px solid var(--accent);background:var(--box);
+border-radius:0 6px 6px 0;color:var(--fg);font-style:italic}
+code{background:var(--code);padding:.12em .4em;border-radius:4px;font-size:.9em}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.flow{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0;
+font-size:1rem;line-height:2;text-align:center}
+.flow sub{font-size:.72em;color:var(--muted);font-style:italic}
+.back{display:inline-block;margin-bottom:1.5rem;font-size:.9rem;text-decoration:none}
+"""
+
+def build_page(qmd_path, out_path, back_link=True):
+    text = open(qmd_path).read()
+    meta, body = parse_frontmatter(text)
+    body = render_math(body)
+    html_body = markdown.markdown(body, extensions=['tables', 'fenced_code', 'sane_lists'])
+    title = meta.get('title', os.path.basename(qmd_path))
+    sub = meta.get('subtitle', '')
+    author = meta.get('author', '')
+    date = meta.get('date', '')
+    back = '<a class="back" href="summaries.html">&larr; All summaries</a>' if back_link else ''
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>{CSS}</style></head><body>
+{back}
+<h1>{title}</h1>
+{f'<p class="subtitle">{sub}</p>' if sub else ''}
+<p class="meta">{author}{' &middot; ' if author and date else ''}{date}</p>
+{html_body}
+</body></html>"""
+    open(out_path, 'w').write(page)
+    print("built", out_path)
+    return title, sub, author
+
+pages = []
+# Auto-discover every *_summary.qmd in this folder (sorted for stable ordering).
+qmd_files = sorted(f for f in os.listdir(FOLDER) if f.endswith("_summary.qmd"))
+for qmd in qmd_files:
+    src = os.path.join(FOLDER, qmd)
+    out = os.path.join(FOLDER, qmd.replace('.qmd', '.html'))
+    title, sub, author = build_page(src, out)
+    pages.append((os.path.basename(out), title, sub, author))
+
+# ---------------------------------------------------------------------------
+# Concept-map layout. Nodes are keyed by output HTML filename; only nodes whose
+# HTML was actually built are drawn. Papers with no node still appear as cards
+# below (the fallback list), so nothing is ever lost.
+# Canvas is 960 x 560 (SVG user units); it scales to fit the page.
+# ---------------------------------------------------------------------------
+GRAPH_NODES = {
+    "p75NTR_RhoAROCK_Carlos_summary.html":   dict(x=150, y=110, title="p75NTR → RhoA/ROCK", tag="Liao 2024 · P301S"),
+    "retrograde_axonal_hdac_summary.html":   dict(x=150, y=360, title="Retrograde p75ICD", tag="Pathak 2018"),
+    "tau_dynactin_interaction_summary.html": dict(x=430, y=235, title="Tau ↔ dynactin p150", tag="Magnani 2007"),
+    "kinesin_dynein_tau_summary.html":       dict(x=630, y=250, title="Kinesin/dynein & tau", tag="Beaudet 2024"),
+    "truncated_tau_mitochondria_summary.html": dict(x=815, y=205, title="Truncated tau → TRAK2", tag="Quintanilla 2020"),
+    "tau_mitochondria_review_summary.html":  dict(x=705, y=460, title="Tau & mitochondria", tag="review 2026"),
+    # Standalone (no edges yet)
+    "cap_dependent_translation_summary.html": dict(x=430, y=540, title="Cap-dependent translation", tag="Ho 2021 · rocaglates"),
+}
+# theme -> colour
+THEMES = {"p75": "#e0679a", "p150": "#e08a3c", "transport": "#4f8fe0", "mito": "#8a6fd0", "rhoa": "#3fae7a"}
+GRAPH_EDGES = [
+    ("p75NTR_RhoAROCK_Carlos_summary.html", "retrograde_axonal_hdac_summary.html", "p75NTR", "p75"),
+    ("retrograde_axonal_hdac_summary.html", "tau_dynactin_interaction_summary.html", "dynactin-p150", "p150"),
+    ("tau_dynactin_interaction_summary.html", "kinesin_dynein_tau_summary.html", "dynactin-p150", "p150"),
+    ("kinesin_dynein_tau_summary.html", "truncated_tau_mitochondria_summary.html", "impairs transport", "transport"),
+    ("truncated_tau_mitochondria_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
+    ("kinesin_dynein_tau_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
+    ("cap_dependent_translation_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "RhoA", "rhoa"),
+]
+
+def wrap(text, maxc=22):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + 1 <= maxc:
+            cur = (cur + " " + w).strip()
+        else:
+            lines.append(cur); cur = w
+    if cur: lines.append(cur)
+    return lines[:2]
+
+def slug(fn):
+    return "n_" + re.sub(r'\W+', '_', fn)
+
+def build_svg(available):
+    """Emit an empty SVG stage + a JSON blob; the force-directed engine (MAP_JS)
+    reads the blob, builds nodes/edges, simulates, and handles drag/click/hover."""
+    nodes = {k: v for k, v in GRAPH_NODES.items() if k in available}
+    data = {
+        "w": 960, "h": 600, "bw": 196, "bh": 52,
+        "nodes": [
+            {"key": fn, "href": fn, "tag": n["tag"], "lines": wrap(n["title"]),
+             "x": n["x"], "y": n["y"]}
+            for fn, n in nodes.items()
+        ],
+        "edges": [
+            {"a": a, "b": b, "label": label, "color": THEMES[theme]}
+            for a, b, label, theme in GRAPH_EDGES if a in nodes and b in nodes
+        ],
+    }
+    legend = " &nbsp; ".join(
+        f'<span class="lg"><i style="background:{THEMES[t]}"></i>{name}</span>'
+        for t, name in [("p75", "p75NTR"),
+                        ("p150", "dynactin-p150"), ("transport", "axonal transport"),
+                        ("mito", "mitochondria"), ("rhoa", "RhoA")])
+    return f"""<div class="mapwrap">
+<svg id="cmap" viewBox="0 0 {data['w']} {data['h']}" role="img" aria-label="Concept map of paper connections"></svg></div>
+<div class="legend">{legend}</div>
+<script id="gdata" type="application/json">{json.dumps(data)}</script>"""
+
+svg_map = build_svg({p[0] for p in pages})
+
+# Card list (fallback + full list, always complete)
+cards = ""
+for href, title, sub, author in pages:
+    cards += f"""<a class="card" href="{href}">
+<span class="card-title">{title}</span>
+<span class="card-sub">{sub}</span>
+<span class="card-author">{author}</span></a>\n"""
+
+MAP_CSS = """
+.mapwrap{overflow:hidden;margin:1.5rem 0 .5rem;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:.5rem;touch-action:none}
+#cmap{display:block;width:100%;height:auto;font-family:inherit;user-select:none;-webkit-user-select:none}
+.gnode rect{fill:var(--bg);stroke:var(--line);stroke-width:1.5;transition:stroke .15s,opacity .15s}
+.gnode.hot rect{stroke:var(--accent);stroke-width:2.5}
+.gnode .ntitle{fill:var(--fg);font-size:13px;font-weight:600;text-anchor:middle}
+.gnode .ntag{fill:var(--muted);font-size:10.5px;text-anchor:middle}
+.gnode{cursor:grab}
+.gnode.grabbing{cursor:grabbing}
+.gnode.dim{opacity:.22}
+.gedge line{stroke-width:2.5;transition:stroke-width .15s,opacity .15s}
+.gedge .elab{font-size:11px;text-anchor:middle;font-weight:600}
+.gedge .elabbg{fill:var(--bg);opacity:.92}
+.gedge.dim{opacity:.08}
+.gedge.hot line{stroke-width:4}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.82rem;color:var(--muted);margin:0 0 1.5rem;padding:0 .3rem}
+.legend .lg{display:inline-flex;align-items:center;gap:.35rem}
+.legend i{width:14px;height:4px;border-radius:2px;display:inline-block}
+.maphint{color:var(--muted);font-size:.85rem;margin:.2rem 0 0}
+"""
+
+MAP_JS = """
+<script>
+(function(){
+ var SVGNS="http://www.w3.org/2000/svg";
+ var data=JSON.parse(document.getElementById('gdata').textContent);
+ var svg=document.getElementById('cmap');
+ var W=data.w,H=data.h,BW=data.bw,BH=data.bh,CX=W/2,CY=H/2;
+ var byKey={}; data.nodes.forEach(function(n){n.vx=0;n.vy=0;n.pinned=false;byKey[n.key]=n;});
+
+ // ---- build DOM: edges first (behind), then nodes ----
+ var edgeEls=data.edges.map(function(e){
+   var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','gedge');
+   var line=document.createElementNS(SVGNS,'line'); line.setAttribute('stroke',e.color);
+   var bg=document.createElementNS(SVGNS,'rect'); bg.setAttribute('class','elabbg');
+   bg.setAttribute('rx','6'); bg.setAttribute('height','20');
+   var t=document.createElementNS(SVGNS,'text'); t.setAttribute('class','elab');
+   t.setAttribute('fill',e.color); t.textContent=e.label;
+   g.appendChild(line); g.appendChild(bg); g.appendChild(t);
+   svg.appendChild(g);
+   return {e:e,g:g,line:line,bg:bg,t:t,a:byKey[e.a],b:byKey[e.b]};
+ });
+ var nodeEls=data.nodes.map(function(n){
+   var g=document.createElementNS(SVGNS,'g'); g.setAttribute('class','gnode'); g.dataset.key=n.key;
+   var r=document.createElementNS(SVGNS,'rect'); r.setAttribute('width',BW); r.setAttribute('height',BH);
+   r.setAttribute('rx','11'); r.setAttribute('x',-BW/2); r.setAttribute('y',-BH/2);
+   var title=document.createElementNS(SVGNS,'text'); title.setAttribute('class','ntitle');
+   var ty=-6-(n.lines.length-1)*8;
+   n.lines.forEach(function(ln,i){var ts=document.createElementNS(SVGNS,'tspan');
+     ts.setAttribute('x',0); ts.setAttribute('y',ty+i*16); ts.textContent=ln; title.appendChild(ts);});
+   var tag=document.createElementNS(SVGNS,'text'); tag.setAttribute('class','ntag');
+   tag.setAttribute('x',0); tag.setAttribute('y',18); tag.textContent=n.tag;
+   g.appendChild(r); g.appendChild(title); g.appendChild(tag);
+   svg.appendChild(g);
+   return {n:n,g:g};
+ });
+
+ function render(){
+   nodeEls.forEach(function(o){o.g.setAttribute('transform','translate('+o.n.x+','+o.n.y+')');});
+   edgeEls.forEach(function(o){
+     o.line.setAttribute('x1',o.a.x); o.line.setAttribute('y1',o.a.y);
+     o.line.setAttribute('x2',o.b.x); o.line.setAttribute('y2',o.b.y);
+     var mx=(o.a.x+o.b.x)/2,my=(o.a.y+o.b.y)/2, lw=o.e.label.length*6.2+12;
+     o.bg.setAttribute('x',mx-lw/2); o.bg.setAttribute('y',my-10); o.bg.setAttribute('width',lw);
+     o.t.setAttribute('x',mx); o.t.setAttribute('y',my+4);
+   });
+ }
+
+ // ---- force simulation ----
+ var REP=42000, SPRING=0.015, REST=210, GRAV=0.012, DAMP=0.9;
+ function step(){
+   var ns=data.nodes,i,j;
+   for(i=0;i<ns.length;i++){
+     var a=ns[i]; if(a.drag){continue;}
+     var fx=(CX-a.x)*GRAV, fy=(CY-a.y)*GRAV;
+     for(j=0;j<ns.length;j++){ if(i===j)continue; var b=ns[j];
+       var dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+0.01, d=Math.sqrt(d2);
+       var f=REP/d2; fx+=dx/d*f; fy+=dy/d*f; }
+     a.fx=fx; a.fy=fy;
+   }
+   data.edges.forEach(function(e){ var a=byKey[e.a], b=byKey[e.b];
+     var dx=b.x-a.x, dy=b.y-a.y, d=Math.sqrt(dx*dx+dy*dy)+0.01, f=(d-REST)*SPRING;
+     var ux=dx/d*f, uy=dy/d*f;
+     if(!a.drag){a.fx+=ux; a.fy+=uy;} if(!b.drag){b.fx-=ux; b.fy-=uy;} });
+   for(i=0;i<ns.length;i++){ var n=ns[i]; if(n.drag||n.pinned)continue;
+     n.vx=(n.vx+n.fx)*DAMP; n.vy=(n.vy+n.fy)*DAMP;
+     n.vx=Math.max(-30,Math.min(30,n.vx)); n.vy=Math.max(-30,Math.min(30,n.vy));
+     n.x+=n.vx; n.y+=n.vy;
+     n.x=Math.max(BW/2,Math.min(W-BW/2,n.x)); n.y=Math.max(BH/2,Math.min(H-BH/2,n.y)); }
+ }
+ // Run the layout until it settles, then FREEZE. After that, nodes never move on
+ // their own — only the one being dragged moves, and it stays where you drop it.
+ var frames=0, running=true;
+ function energy(){var k=0; data.nodes.forEach(function(n){k+=n.vx*n.vx+n.vy*n.vy;}); return k;}
+ function loop(){ if(!running)return; step(); render();
+   if(energy()<0.04 || ++frames>1500){ running=false; render(); }
+   else requestAnimationFrame(loop); }
+ requestAnimationFrame(loop);
+
+ // ---- hover highlight ----
+ function adj(key,k){return data.edges.some(function(e){
+   return (e.a===key&&e.b===k)||(e.b===key&&e.a===k);});}
+ function hl(key){
+   nodeEls.forEach(function(o){var k=o.n.key,near=!key||k===key||adj(key,k);
+     o.g.classList.toggle('dim',!!key&&!near); o.g.classList.toggle('hot',!!key&&k===key);});
+   edgeEls.forEach(function(o){var on=!key||o.e.a===key||o.e.b===key;
+     o.g.classList.toggle('dim',!!key&&!on); o.g.classList.toggle('hot',!!key&&on);});
+ }
+
+ // ---- drag + click-to-open ----
+ function toSvg(evt){var ctm=svg.getScreenCTM(); var pt=svg.createSVGPoint();
+   pt.x=evt.clientX; pt.y=evt.clientY; var p=pt.matrixTransform(ctm.inverse()); return p;}
+ nodeEls.forEach(function(o){
+   var g=o.g, n=o.n, downP=null, moved=false;
+   g.addEventListener('mouseenter',function(){ if(!downP) hl(n.key); });
+   g.addEventListener('mouseleave',function(){ if(!downP) hl(null); });
+   g.addEventListener('pointerdown',function(evt){
+     evt.preventDefault(); g.setPointerCapture(evt.pointerId);
+     downP=toSvg(evt); moved=false; n.drag=true; n.vx=n.vy=0;
+     g.classList.add('grabbing'); hl(n.key);
+   });
+   g.addEventListener('pointermove',function(evt){ if(!downP)return;
+     var p=toSvg(evt); if(Math.abs(p.x-downP.x)+Math.abs(p.y-downP.y)>4) moved=true;
+     n.x=Math.max(BW/2,Math.min(W-BW/2,p.x)); n.y=Math.max(BH/2,Math.min(H-BH/2,p.y)); render();
+   });
+   function up(evt){ if(!downP)return; g.classList.remove('grabbing'); n.drag=false;
+     n.pinned=true; n.vx=n.vy=0;              // stays where dropped; never floats
+     if(!moved){ window.location.href=n.href; }  // a click (no drag) opens the paper
+     downP=null; hl(null);
+   }
+   g.addEventListener('pointerup',up);
+   g.addEventListener('pointercancel',up);
+ });
+})();
+</script>"""
+
+# ---------------------------------------------------------------------------
+# Shared shell + portal / list pages
+# ---------------------------------------------------------------------------
+SHARED_CSS = """
+.card{display:block;text-decoration:none;color:var(--fg);border:1px solid var(--line);
+border-radius:10px;padding:1.2rem 1.4rem;margin:1rem 0;background:var(--box);transition:border-color .15s}
+.card:hover{border-color:var(--accent)}
+.card-title{display:block;font-size:1.15rem;font-weight:600;color:var(--accent);margin-bottom:.25rem}
+.card-sub{display:block;color:var(--fg);font-size:.95rem}
+.card-author{display:block;color:var(--muted);font-size:.85rem;margin-top:.4rem}
+.back{display:inline-block;margin-bottom:1.3rem;font-size:.9rem;text-decoration:none}
+.portal{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.1rem;margin:1.8rem 0}
+.pcard{display:flex;flex-direction:column;text-decoration:none;color:var(--fg);border:1px solid var(--line);
+border-radius:14px;padding:1.5rem;background:var(--box);transition:border-color .15s,transform .1s}
+.pcard:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pcard-ico{font-size:2rem;margin-bottom:.6rem;line-height:1}
+.pcard-title{font-size:1.2rem;font-weight:700;color:var(--accent);margin-bottom:.15rem}
+.pcard-count{font-size:.78rem;color:var(--muted);margin-bottom:.5rem}
+.pcard-desc{font-size:.9rem;color:var(--muted);line-height:1.5}
+.entry{border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin:.8rem 0;background:var(--box)}
+.entry-head{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
+.entry-name{font-size:1.1rem;font-weight:700;color:var(--accent)}
+.entry-gene{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;color:var(--muted)}
+.entry-tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+border:1px solid var(--line);border-radius:20px;padding:.12rem .55rem}
+.entry-desc{font-size:.95rem;line-height:1.55;margin-bottom:.55rem}
+.entry-study{font-size:.85rem;text-decoration:none;color:var(--accent);font-weight:600}
+.entry-study:hover{text-decoration:underline}
+"""
+
+def shell(title, subtitle, body, extra_css="", extra_js="", back=None):
+    backlink = f'<a class="back" href="{back[0]}">{back[1]}</a>' if back else ''
+    subhtml = f'<p class="subtitle">{subtitle}</p>' if subtitle else ''
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>{CSS}
+{SHARED_CSS}
+{extra_css}</style></head><body>
+{backlink}
+<h1>{title}</h1>
+{subhtml}
+<p class="meta">Rutgers &middot; PaperReviews</p>
+{body}
+{extra_js}
+</body></html>"""
+
+# ---- Paper Summaries page (concept map + cards) ----
+sum_body = f"""<h2>Concept map</h2>
+<p class="maphint">Each box is a paper — <b>click</b> to open its summary, <b>drag</b> to rearrange (nodes stay where you drop them). Hover to highlight connections; edge labels name the shared theme.</p>
+{svg_map}
+<h2>All summaries</h2>
+{cards}"""
+open(os.path.join(FOLDER, "summaries.html"), 'w').write(
+    shell("Paper Summaries", "Mechanistic summaries — tau, p75NTR & axonal transport",
+          sum_body, extra_css=MAP_CSS, extra_js=MAP_JS, back=("index.html", "&larr; Portal home")))
+print("built", os.path.join(FOLDER, "summaries.html"))
+
+# ---- Knowledge-base data (add entries here as you read) --------------------
+# study reference = (href, label)
+CAP = ("cap_dependent_translation_summary.html", "Ho 2021 · Cap-dependent translation")
+
+MECHANISMS = [
+    {"name": "Cap-dependent translation", "kind": "mechanism",
+     "desc": "The canonical route for initiating translation of most eukaryotic mRNAs. The <b>eIF4F</b> complex — cap-binding <b>eIF4E</b>, scaffold <b>eIF4G</b>, and the DEAD-box helicase <b>eIF4A</b> — recognizes the 5′ m7G cap and unwinds 5′-UTR structure so the 43S pre-initiation complex can load and scan to the start codon. It is the process targeted by rocaglates / zotatifin (which clamp eIF4A onto mRNA). Ho et al. show that blocking it does not simply shut translation off but <b>remodels the translatome</b> — some proteins are upregulated — which drives GEF-H1/RhoA/JNK proapoptotic signaling.",
+     "study": CAP},
+]
+
+METHODS = [
+    {"name": "TMT-pSILAC", "kind": "proteomics",
+     "desc": "Tandem Mass Tag – pulsed SILAC. A short <b>pulse of heavy (isotope-labeled) amino acids</b> is given so that only <b>newly synthesized</b> proteins incorporate the label; <b>TMT isobaric tags</b> then let many samples be quantified together by mass spectrometry. Readout = the <b>translatome</b> — which proteins are actively being made, and how their synthesis shifts under a drug, rather than steady-state abundance.",
+     "study": CAP},
+    {"name": "MATRIX", "kind": "proteomics",
+     "desc": "Mass-spectrometry Analysis of active TRanslation factors using ribosome-density fractionation and Isotopic-labeling eXperiments. Cells are <b>fractionated by ribosome/polysome density</b> to isolate actively translating complexes, and <b>isotopic labeling + MS</b> quantify which translation factors are engaged there. Readout = the state of the <b>translation machinery</b> — which factors a drug inhibits vs. activates (rocaglates do both).",
+     "study": CAP},
+]
+
+ENTITIES = [
+    {"name": "eIF4A", "gene": "EIF4A1", "kind": "Protein · RNA helicase",
+     "desc": "DEAD-box helicase of the eIF4F cap-binding complex; unwinds 5′-UTR structure during initiation. The <b>nominal target</b> of rocaglates / zotatifin. Key twist from Ho et al.: eIF4A silencing does <b>not</b> reproduce rocaglate cytotoxicity.",
+     "study": CAP},
+    {"name": "eEF1ε1", "gene": "EEF1E1 (AIMP3/p18)", "kind": "Protein · tRNA-synthetase complex",
+     "desc": "Auxiliary component of the multi-aminoacyl-tRNA-synthetase complex; here found to be <b>required</b> for rocaglate-induced proapoptotic GEF-H1/RhoA/JNK signaling.",
+     "study": CAP},
+    {"name": "GEF-H1", "gene": "ARHGEF2", "kind": "Protein · Rho-GEF",
+     "desc": "Microtubule-regulated guanine-nucleotide exchange factor that <b>activates RhoA</b>; the trigger of the anti-survival response induced by rocaglates.",
+     "study": CAP},
+    {"name": "RhoA", "gene": "RHOA", "kind": "Protein · small GTPase",
+     "desc": "Small GTPase activated downstream of GEF-H1; relays the proapoptotic signal onward to JNK.",
+     "study": CAP},
+    {"name": "JNK", "gene": "MAPK8 / MAPK9", "kind": "Protein · kinase",
+     "desc": "c-Jun N-terminal kinase; the terminal <b>proapoptotic effector</b> of the GEF-H1 → RhoA → JNK axis.",
+     "study": CAP},
+]
+
+def render_entries(items, gene=False):
+    out = ""
+    for it in items:
+        tag = f'<span class="entry-tag">{it["kind"]}</span>' if it.get("kind") else ''
+        gtxt = f' <span class="entry-gene">{it["gene"]}</span>' if gene and it.get("gene") else ''
+        s = it["study"]
+        out += f"""<div class="entry">
+<div class="entry-head"><span class="entry-name">{it['name']}</span>{gtxt}{tag}</div>
+<div class="entry-desc">{it['desc']}</div>
+<a class="entry-study" href="{s[0]}">Source: {s[1]} &rarr;</a></div>\n"""
+    return out
+
+open(os.path.join(FOLDER, "mechanisms.html"), 'w').write(
+    shell("Important Mechanisms", "Key mechanisms to remember — each linked to its source study",
+          render_entries(MECHANISMS), back=("index.html", "&larr; Portal home")))
+print("built", os.path.join(FOLDER, "mechanisms.html"))
+
+open(os.path.join(FOLDER, "methods.html"), 'w').write(
+    shell("Methods", "Experimental & analytical methods — explained and linked to studies",
+          render_entries(METHODS), back=("index.html", "&larr; Portal home")))
+print("built", os.path.join(FOLDER, "methods.html"))
+
+open(os.path.join(FOLDER, "proteins.html"), 'w').write(
+    shell("Genes, Proteins &amp; TFs", "Genes, proteins and transcription factors worth remembering",
+          render_entries(ENTITIES, gene=True), back=("index.html", "&larr; Portal home")))
+print("built", os.path.join(FOLDER, "proteins.html"))
+
+# ---- Portal landing page ----
+PORTAL = [
+    ("summaries.html",  "📄", "Paper Summaries",       f"{len(pages)} papers",
+     "Per-paper mechanistic summaries plus an interactive concept map of how they connect."),
+    ("mechanisms.html", "⚙️", "Important Mechanisms",   f"{len(MECHANISMS)} entr" + ("y" if len(MECHANISMS)==1 else "ies"),
+     "Key biological mechanisms to remember, each linked to its source study."),
+    ("methods.html",    "🔬", "Methods",                f"{len(METHODS)} entr" + ("y" if len(METHODS)==1 else "ies"),
+     "Experimental and analytical methods explained, linked to the studies that use them."),
+    ("proteins.html",   "🧬", "Genes, Proteins &amp; TFs", f"{len(ENTITIES)} entr" + ("y" if len(ENTITIES)==1 else "ies"),
+     "Genes, proteins and transcription factors worth remembering, with role and source."),
+]
+portal_body = '<div class="portal">' + "".join(
+    f'<a class="pcard" href="{h}"><span class="pcard-ico">{ico}</span>'
+    f'<span class="pcard-title">{t}</span><span class="pcard-count">{cnt}</span>'
+    f'<span class="pcard-desc">{d}</span></a>' for h, ico, t, cnt, d in PORTAL) + '</div>'
+open(os.path.join(FOLDER, "index.html"), 'w').write(
+    shell("PaperReviews Portal", "tau · p75NTR · axonal transport — a working knowledge base",
+          portal_body))
+print("built", os.path.join(FOLDER, "index.html"))
+
+# ---------------------------------------------------------------------------
+# The whole folder is one git repo pushed to GitHub Pages (serves index.html
+# from root). Ensure a .gitignore so the copyrighted article PDFs are NEVER
+# committed, and a .nojekyll so Pages serves files as-is.
+# ---------------------------------------------------------------------------
+GITIGNORE = """# Copyrighted article PDFs — these are not ours; never publish them
+*.pdf
+
+# Figures extracted from papers — copyrighted; keep out of the public repo
+Figures/
+
+# Python / scratch
+__pycache__/
+*.pyc
+"""
+gi = os.path.join(FOLDER, ".gitignore")
+if not os.path.exists(gi) or open(gi).read() != GITIGNORE:
+    open(gi, 'w').write(GITIGNORE)
+open(os.path.join(FOLDER, ".nojekyll"), 'w').write("")
+print("ensured .gitignore + .nojekyll")
