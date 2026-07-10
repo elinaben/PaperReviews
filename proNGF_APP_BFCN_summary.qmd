@@ -1,0 +1,108 @@
+---
+title: "ProNGF drives retrograde degeneration of basal forebrain neurons via p75NTR and axonal APP synthesis"
+subtitle: "Mechanistic summary"
+author: "Dasgupta et al. (Friedman lab), Science Signaling 2024"
+date: 2026-07-10
+format: html
+---
+
+## The paper
+
+Dasgupta S, Pandya MA, Zanin JP, Liu T, Sun Q, Li H, Friedman WJ. *ProNGF
+elicits retrograde axonal degeneration of basal forebrain neurons through
+p75NTR and induction of amyloid precursor protein.* Science Signaling 17,
+eadn2616 (2024).
+
+## Mechanism in brief
+
+**The cells.** **Basal forebrain cholinergic neurons (BFCNs)** are highly
+polarized cells that send long axons to the cortex and hippocampus to support
+memory, learning, and attention. Their **degeneration** is a hallmark of aging,
+traumatic brain injury (TBI), and **Alzheimer's disease (AD)**.
+
+**Trigger.** After injury/aging, the immature proform of nerve growth factor —
+**proNGF** — accumulates in the cortex. At the **distal axon terminal** proNGF
+binds **p75NTR** (with **sortilin**), generating a *retrograde pro-degenerative
+signal* that kills the neuron and fragments its axon.
+
+**The paper's question.** *What happens locally at the axon terminal to turn
+proNGF binding into retrograde death?* The answer has two arms that are **both
+required**:
+
+1. **Local axonal protein synthesis** — proNGF triggers *de novo* translation
+   inside the axon (within **1–2 h**), and the newly made proteins are needed
+   for degeneration.
+2. **Retrograde transport** — dynein must carry cargo back to the soma (and
+   material must return anterogradely) to execute the death cascade.
+
+**Downstream effectors.** Axonal proNGF activates **JNK** and induces
+**amyloid precursor protein (APP)** locally. APP is the **key upstream
+regulator** flagged by proteomics of the nascent axonal proteome; it drives an
+**APP-mediated Ca²⁺** rise that fragments the axon. Notably **Aβ was not
+detected** — the effect is mediated by **full-length APP**, not amyloid peptide.
+
+**A split in the pathway.** Blocking **JNK** rescues **cell death** but *not*
+axon fragmentation, so **axon degeneration and somatic death are separable**
+programs downstream of the same axonal proNGF stimulus.
+
+$$\text{proNGF (axon terminal)} \rightarrow \text{p75NTR/sortilin} \rightarrow [\textbf{local APP synthesis} + \textbf{dynein retrograde transport}] \rightarrow \text{JNK} + \text{APP} \rightarrow \text{Ca}^{2+} \rightarrow \text{axon degeneration + retrograde cell death}$$
+
+## Experimental system
+
+- **Neurons:** primary **rat E16 basal forebrain neurons** (BFCNs), expressing
+  p75NTR, TrkA/B/C.
+- **Compartmentalized cultures:** two setups that physically separate **distal
+  axons** from **cell bodies** so drugs/ligands can be applied to axons *alone*:
+  - **Microfluidic chambers** — for live imaging and readouts of degeneration
+    (CTB retrograde tracer, PI/TUNEL death markers, Tuj1 axon staining).
+  - **Filter (porous-membrane) cultures** — axons grow through **1‑µm pores**;
+    used to harvest axon-only lysates (Western blot) and the nascent axonal
+    proteome. A dextran-diffusion assay defined a **~2‑h window** in which
+    axon-applied treatments stay axon-restricted.
+
+## Key manipulations / evidence
+
+| Manipulation | Effect | Interpretation |
+|---|---|---|
+| **Ciliobrevin D (dynein inhibitor)** in axons — or in somas | **rescues** BFCNs from proNGF death & axon degeneration | **retrograde transport is required**; cargo must move to/from the soma |
+| **Cycloheximide** applied locally to axons | **rescues** from death & fragmentation | **local axonal protein synthesis is required** |
+| **Delayed** cycloheximide (0.5, 1, 2 h post-proNGF) | protection lost after **2 h** | the needed proteins are made **within 1–2 h** |
+| **Puromycin / OPP** labeling of nascent chains | ↑ signal after proNGF | proNGF **induces local translation** in the axon |
+| **JNK inhibitor II** in axons | blocks **cell death**, not axon fragmentation | JNK mediates death; degeneration uses a distinct arm |
+| **APP knockdown / deficiency** | protects axons & somas | **APP is required** for the degenerative response |
+| Nascent-proteome MS + **IPA pathway analysis** | **APP** = top upstream regulator; Aβ absent | full-length **APP**, locally synthesized, drives degeneration |
+
+## Key Takeaway
+
+ProNGF acting on **p75NTR at the axon terminal** launches BFCN degeneration by
+**locally synthesizing new proteins — chiefly full-length APP — and by engaging
+dynein-based retrograde transport**. APP then drives a **Ca²⁺**-dependent
+degenerative program, while **JNK** separately governs somatic cell death. This
+gives a mechanism by which cortical proNGF (elevated in aging, TBI, and AD)
+causes the **retrograde loss of basal forebrain cholinergic neurons** that
+underlies cognitive decline — and positions **axonal APP synthesis** as a
+therapeutic node.
+
+## Link to the other reviews
+
+**Shared p75NTR retrograde-death axis.** This paper sits directly alongside the
+**retrograde HDAC1 paper** (`retrograde_axonal_hdac_summary.qmd`, Pathak 2018):
+both show that a **p75NTR** signal generated at the distal axon must be carried
+by **dynein** back to the soma to kill the neuron. There the transported signal
+is the **p75ICD**; here it is the product of **local APP synthesis**. The
+Discussion even notes that **JNK associates with p150Glued** — the *same
+dynactin subunit* that HDAC1 deacetylates to license retrograde transport,
+tying this study into the **p150Glued/dynactin checkpoint** thread that also
+runs through the **tau ↔ dynactin** and **kinesin/dynein** papers
+(`tau_dynactin_interaction_summary.qmd`, `kinesin_dynein_tau_summary.qmd`).
+
+**Shared p75NTR death receptor.** With the **P301S / RhoA-ROCK** study
+(`p75NTR_RhoAROCK_Carlos_summary.qmd`), both center on **p75NTR as a
+death-promoting receptor** whose activation feeds AD-relevant neurodegeneration
+— here via **APP/Ca²⁺**, there via **RhoA/ROCK → tau hyperphosphorylation**.
+
+**Shared theme of degeneration by new protein synthesis.** Like the
+**cap-dependent translation** paper (`cap_dependent_translation_summary.qmd`),
+this study shows that **inducing (or remodeling) *de novo* protein synthesis can
+be pro-death** — here the newly made protein is **APP**, made locally in the
+axon within a narrow time window.

@@ -103,6 +103,7 @@ GRAPH_NODES = {
     "kinesin_dynein_tau_summary.html":       dict(x=630, y=250, title="Kinesin/dynein & tau", tag="Beaudet 2024"),
     "truncated_tau_mitochondria_summary.html": dict(x=815, y=205, title="Truncated tau → TRAK2", tag="Quintanilla 2020"),
     "tau_mitochondria_review_summary.html":  dict(x=705, y=460, title="Tau & mitochondria", tag="review 2026"),
+    "proNGF_APP_BFCN_summary.html":          dict(x=90, y=235, title="proNGF → APP (BFCN)", tag="Dasgupta 2024"),
     # Standalone (no edges yet)
     "cap_dependent_translation_summary.html": dict(x=430, y=540, title="Cap-dependent translation", tag="Ho 2021 · rocaglates"),
 }
@@ -116,6 +117,9 @@ GRAPH_EDGES = [
     ("truncated_tau_mitochondria_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("kinesin_dynein_tau_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("cap_dependent_translation_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "RhoA", "rhoa"),
+    ("proNGF_APP_BFCN_summary.html", "retrograde_axonal_hdac_summary.html", "p75NTR retrograde", "p75"),
+    ("proNGF_APP_BFCN_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "p75NTR", "p75"),
+    ("proNGF_APP_BFCN_summary.html", "cap_dependent_translation_summary.html", "local synthesis", "transport"),
 ]
 
 def wrap(text, maxc=22):
@@ -363,6 +367,7 @@ print("built", os.path.join(FOLDER, "summaries.html"))
 # ---- Knowledge-base data (add entries here as you read) --------------------
 # study reference = (href, label)
 CAP = ("cap_dependent_translation_summary.html", "Ho 2021 · Cap-dependent translation")
+PRONGF = ("proNGF_APP_BFCN_summary.html", "Dasgupta 2024 · proNGF/p75NTR retrograde BFCN degeneration")
 
 MECHANISMS = [
     {"name": "Cap-dependent translation", "kind": "mechanism",
@@ -377,6 +382,12 @@ METHODS = [
     {"name": "MATRIX", "kind": "proteomics",
      "desc": "Mass-spectrometry Analysis of active TRanslation factors using ribosome-density fractionation and Isotopic-labeling eXperiments. Cells are <b>fractionated by ribosome/polysome density</b> to isolate actively translating complexes, and <b>isotopic labeling + MS</b> quantify which translation factors are engaged there. Readout = the state of the <b>translation machinery</b> — which factors a drug inhibits vs. activates (rocaglates do both).",
      "study": CAP},
+    {"name": "Blocking retrograde transport — ciliobrevin D", "kind": "perturbation · axonal transport",
+     "desc": "<b>How retrograde transport was blocked.</b> Ciliobrevin D is a small-molecule inhibitor of <b>cytoplasmic dynein</b>, the minus-end (retrograde) microtubule motor. In compartmentalized <b>microfluidic cultures</b>, one fluid-isolated compartment (the <b>axons</b>, or separately the <b>somas</b>) was pretreated with <b>ciliobrevin D at 50 µM for 20 min</b> before proNGF was applied to the axon terminals; degeneration/death was read out 24 h later. Because dynein carries cargo back from the axon terminal to the cell body, ciliobrevin D <b>halts the retrograde delivery of the pro-degenerative signal</b>. Result: blocking dynein in <i>either</i> the axons or the somas rescued the neurons — proving retrograde (and subsequent anterograde) transport is <b>necessary</b> for proNGF-induced death, not merely correlated. Compartment-restricted application is what makes it a clean test of <b>local, axon-initiated</b> transport.",
+     "study": PRONGF},
+    {"name": "Blocking local protein synthesis — cycloheximide", "kind": "perturbation · translation",
+     "desc": "<b>How protein synthesis was blocked.</b> Cycloheximide inhibits translation <b>elongation on the 80S ribosome</b>, shutting off new protein synthesis. To block it <b>only in the axons</b>, the axon compartment of microfluidic cultures was pretreated with <b>cycloheximide (1 µg/ml, 20 min)</b> before axonal proNGF; the fluidic isolation keeps the drug off the somata, so any rescue is attributable to <b>local axonal translation</b>. Local cycloheximide protected BFCNs from both cell death and axon fragmentation. <b>Delayed</b> addition (0.5, 1, 2 h after proNGF) mapped the requirement to a <b>1–2 h window</b> — protection was lost once the drug was added after 2 h. Nascent synthesis itself was <i>visualized</i> by low-dose <b>puromycin</b> incorporation into elongating chains (SUnSET-style) and <i>captured for mass spec</i> with <b>O-propargyl-puromycin (OPP, 10 µM)</b> via click chemistry, confirming proNGF induces new axonal translation (chiefly APP).",
+     "study": PRONGF},
 ]
 
 ENTITIES = [
