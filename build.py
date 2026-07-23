@@ -58,7 +58,7 @@ font-size:1rem;line-height:2;text-align:center}
 .back{display:inline-block;margin-bottom:1.5rem;font-size:.9rem;text-decoration:none}
 """
 
-def build_page(qmd_path, out_path, back_link=True):
+def build_page(qmd_path, out_path, back_href="summaries.html", back_label="&larr; All summaries"):
     text = open(qmd_path).read()
     meta, body = parse_frontmatter(text)
     body = render_math(body)
@@ -67,7 +67,7 @@ def build_page(qmd_path, out_path, back_link=True):
     sub = meta.get('subtitle', '')
     author = meta.get('author', '')
     date = meta.get('date', '')
-    back = '<a class="back" href="summaries.html">&larr; All summaries</a>' if back_link else ''
+    back = f'<a class="back" href="{back_href}">{back_label}</a>' if back_href else ''
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><style>{CSS}</style></head><body>
@@ -81,14 +81,38 @@ def build_page(qmd_path, out_path, back_link=True):
     print("built", out_path)
     return title, sub, author
 
-pages = []
-# Auto-discover every *_summary.qmd in this folder (sorted for stable ordering).
-qmd_files = sorted(f for f in os.listdir(FOLDER) if f.endswith("_summary.qmd"))
-for qmd in qmd_files:
-    src = os.path.join(FOLDER, qmd)
-    out = os.path.join(FOLDER, qmd.replace('.qmd', '.html'))
-    title, sub, author = build_page(src, out)
-    pages.append((os.path.basename(out), title, sub, author))
+# ---------------------------------------------------------------------------
+# Summaries are split into subject categories, each its own subfolder holding
+# that paper's .qmd + .pdf + built .html. The category (chooser) pages, the
+# portal, and the shared mechanisms/methods/proteins pages all live at the repo
+# root. To add a category, drop a folder here and add an entry to CATEGORY_META.
+# ---------------------------------------------------------------------------
+CATEGORY_META = {
+    "Tau":   dict(slug="tau",   icon="🧠",
+                  blurb="Tau biology — MAPT, dynactin/p150, axonal & mitochondrial transport, and tauopathy signaling."),
+    "Aging": dict(slug="aging", icon="⏳",
+                  blurb="Aging & neurodegeneration — proNGF/p75NTR, basal forebrain loss, APP, and protein glycation."),
+}
+
+pages = []                                    # flat: every paper record, all categories
+pages_by_cat = {c: [] for c in CATEGORY_META}
+# Auto-discover every *_summary.qmd inside each category subfolder.
+for cat, cm in CATEGORY_META.items():
+    catdir = os.path.join(FOLDER, cat)
+    if not os.path.isdir(catdir):
+        continue
+    for qmd in sorted(f for f in os.listdir(catdir) if f.endswith("_summary.qmd")):
+        src = os.path.join(catdir, qmd)
+        base = qmd.replace('.qmd', '.html')          # e.g. foo_summary.html
+        out = os.path.join(catdir, base)
+        title, sub, author = build_page(
+            src, out,
+            back_href=f"../summaries_{cm['slug']}.html",
+            back_label=f"&larr; {cat} summaries")
+        rec = dict(cat=cat, base=base, href=f"{cat}/{base}",
+                   title=title, sub=sub, author=author)
+        pages.append(rec)
+        pages_by_cat[cat].append(rec)
 
 # ---------------------------------------------------------------------------
 # Concept-map layout. Nodes are keyed by output HTML filename; only nodes whose
@@ -103,12 +127,13 @@ GRAPH_NODES = {
     "kinesin_dynein_tau_summary.html":       dict(x=630, y=250, title="Kinesin/dynein & tau", tag="Beaudet 2024"),
     "truncated_tau_mitochondria_summary.html": dict(x=815, y=205, title="Truncated tau → TRAK2", tag="Quintanilla 2020"),
     "tau_mitochondria_review_summary.html":  dict(x=705, y=460, title="Tau & mitochondria", tag="review 2026"),
-    "proNGF_APP_BFCN_summary.html":          dict(x=90, y=235, title="proNGF → APP (BFCN)", tag="Dasgupta 2024"),
-    # Standalone (no edges yet)
     "cap_dependent_translation_summary.html": dict(x=430, y=540, title="Cap-dependent translation", tag="Ho 2021 · rocaglates"),
+    # Aging category
+    "proNGF_APP_BFCN_summary.html":          dict(x=320, y=230, title="proNGF → APP (BFCN)", tag="Dasgupta 2024"),
+    "glycation_summary.html":                dict(x=620, y=330, title="Glycation → AGEs", tag="Uceda 2024"),
 }
 # theme -> colour
-THEMES = {"p75": "#e0679a", "p150": "#e08a3c", "transport": "#4f8fe0", "mito": "#8a6fd0", "rhoa": "#3fae7a"}
+THEMES = {"p75": "#e0679a", "p150": "#e08a3c", "transport": "#4f8fe0", "mito": "#8a6fd0", "rhoa": "#3fae7a", "aging": "#c98a2b"}
 GRAPH_EDGES = [
     ("p75NTR_RhoAROCK_Carlos_summary.html", "retrograde_axonal_hdac_summary.html", "p75NTR", "p75"),
     ("retrograde_axonal_hdac_summary.html", "tau_dynactin_interaction_summary.html", "dynactin-p150", "p150"),
@@ -117,9 +142,8 @@ GRAPH_EDGES = [
     ("truncated_tau_mitochondria_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("kinesin_dynein_tau_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("cap_dependent_translation_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "RhoA", "rhoa"),
-    ("proNGF_APP_BFCN_summary.html", "retrograde_axonal_hdac_summary.html", "p75NTR retrograde", "p75"),
-    ("proNGF_APP_BFCN_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "p75NTR", "p75"),
-    ("proNGF_APP_BFCN_summary.html", "cap_dependent_translation_summary.html", "local synthesis", "transport"),
+    # Aging category
+    ("proNGF_APP_BFCN_summary.html", "glycation_summary.html", "aging → neurodegeneration", "aging"),
 ]
 
 def wrap(text, maxc=22):
@@ -135,14 +159,16 @@ def wrap(text, maxc=22):
 def slug(fn):
     return "n_" + re.sub(r'\W+', '_', fn)
 
-def build_svg(available):
+def build_svg(available, prefix=""):
     """Emit an empty SVG stage + a JSON blob; the force-directed engine (MAP_JS)
-    reads the blob, builds nodes/edges, simulates, and handles drag/click/hover."""
+    reads the blob, builds nodes/edges, simulates, and handles drag/click/hover.
+    `prefix` is prepended to each node's href (e.g. "Tau/") because the category
+    page lives at the repo root while the summaries live in subfolders."""
     nodes = {k: v for k, v in GRAPH_NODES.items() if k in available}
     data = {
         "w": 960, "h": 600, "bw": 196, "bh": 52,
         "nodes": [
-            {"key": fn, "href": fn, "tag": n["tag"], "lines": wrap(n["title"]),
+            {"key": fn, "href": prefix + fn, "tag": n["tag"], "lines": wrap(n["title"]),
              "x": n["x"], "y": n["y"]}
             for fn, n in nodes.items()
         ],
@@ -155,21 +181,17 @@ def build_svg(available):
         f'<span class="lg"><i style="background:{THEMES[t]}"></i>{name}</span>'
         for t, name in [("p75", "p75NTR"),
                         ("p150", "dynactin-p150"), ("transport", "axonal transport"),
-                        ("mito", "mitochondria"), ("rhoa", "RhoA")])
+                        ("mito", "mitochondria"), ("rhoa", "RhoA"), ("aging", "aging")])
     return f"""<div class="mapwrap">
 <svg id="cmap" viewBox="0 0 {data['w']} {data['h']}" role="img" aria-label="Concept map of paper connections"></svg></div>
 <div class="legend">{legend}</div>
 <script id="gdata" type="application/json">{json.dumps(data)}</script>"""
 
-svg_map = build_svg({p[0] for p in pages})
-
-# Card list (fallback + full list, always complete)
-cards = ""
-for href, title, sub, author in pages:
-    cards += f"""<a class="card" href="{href}">
-<span class="card-title">{title}</span>
-<span class="card-sub">{sub}</span>
-<span class="card-author">{author}</span></a>\n"""
+def card_html(href, title, sub, author):
+    return (f'<a class="card" href="{href}">\n'
+            f'<span class="card-title">{title}</span>\n'
+            f'<span class="card-sub">{sub}</span>\n'
+            f'<span class="card-author">{author}</span></a>\n')
 
 MAP_CSS = """
 .mapwrap{overflow:hidden;margin:1.5rem 0 .5rem;border:1px solid var(--line);border-radius:12px;background:var(--box);padding:.5rem;touch-action:none}
@@ -353,21 +375,53 @@ def shell(title, subtitle, body, extra_css="", extra_js="", back=None):
 {extra_js}
 </body></html>"""
 
-# ---- Paper Summaries page (concept map + cards) ----
-sum_body = f"""<h2>Concept map</h2>
-<p class="maphint">Each box is a paper — <b>click</b> to open its summary, <b>drag</b> to rearrange (nodes stay where you drop them). Hover to highlight connections; edge labels name the shared theme.</p>
-{svg_map}
-<h2>All summaries</h2>
-{cards}"""
+# ---- Paper Summaries: a category chooser + one page per category -----------
+# Each category page carries its own concept map (drawn only when >= 2 of its
+# papers have graph nodes) and the full card list for that category.
+for cat, cm in CATEGORY_META.items():
+    recs = pages_by_cat[cat]
+    bases = {r["base"] for r in recs}
+    mapped = [b for b in GRAPH_NODES if b in bases]     # preserve layout order
+    show_map = len(mapped) >= 2
+    body = ""
+    if show_map:
+        body += ('<h2>Concept map</h2>\n'
+                 '<p class="maphint">Each box is a paper — <b>click</b> to open its summary, '
+                 '<b>drag</b> to rearrange (nodes stay where you drop them). Hover to highlight '
+                 'connections; edge labels name the shared theme.</p>\n'
+                 + build_svg(set(mapped), prefix=f"{cat}/"))
+    body += f"<h2>All {cat} summaries</h2>\n"
+    for r in recs:
+        body += card_html(r["href"], r["title"], r["sub"], r["author"])
+    out = os.path.join(FOLDER, f"summaries_{cm['slug']}.html")
+    open(out, 'w').write(
+        shell(f"{cat} — Paper Summaries", cm["blurb"], body,
+              extra_css=MAP_CSS if show_map else "",
+              extra_js=MAP_JS if show_map else "",
+              back=("summaries.html", "&larr; Choose category")))
+    print("built", out)
+
+# ---- The chooser itself (what "Paper Summaries" opens) ----
+chooser_cards = ""
+for cat, cm in CATEGORY_META.items():
+    n = len(pages_by_cat[cat])
+    chooser_cards += (
+        f'<a class="pcard" href="summaries_{cm["slug"]}.html">'
+        f'<span class="pcard-ico">{cm["icon"]}</span>'
+        f'<span class="pcard-title">{cat}</span>'
+        f'<span class="pcard-count">{n} paper{"" if n == 1 else "s"}</span>'
+        f'<span class="pcard-desc">{cm["blurb"]}</span></a>')
 open(os.path.join(FOLDER, "summaries.html"), 'w').write(
-    shell("Paper Summaries", "Mechanistic summaries — tau, p75NTR & axonal transport",
-          sum_body, extra_css=MAP_CSS, extra_js=MAP_JS, back=("index.html", "&larr; Portal home")))
+    shell("Paper Summaries", "Choose a subject area — Tau or Aging",
+          '<div class="portal">' + chooser_cards + '</div>',
+          back=("index.html", "&larr; Portal home")))
 print("built", os.path.join(FOLDER, "summaries.html"))
 
 # ---- Knowledge-base data (add entries here as you read) --------------------
 # study reference = (href, label)
-CAP = ("cap_dependent_translation_summary.html", "Ho 2021 · Cap-dependent translation")
-PRONGF = ("proNGF_APP_BFCN_summary.html", "Dasgupta 2024 · proNGF/p75NTR retrograde BFCN degeneration")
+CAP = ("Tau/cap_dependent_translation_summary.html", "Ho 2021 · Cap-dependent translation")
+PRONGF = ("Aging/proNGF_APP_BFCN_summary.html", "Dasgupta 2024 · proNGF/p75NTR retrograde BFCN degeneration")
+TAUMITO = ("Tau/tau_mitochondria_review_summary.html", "Castillo-Casañas & Coria 2026 · Tau & mitochondria (review)")
 
 MECHANISMS = [
     {"name": "Cap-dependent translation", "kind": "mechanism",
@@ -406,6 +460,30 @@ ENTITIES = [
     {"name": "JNK", "gene": "MAPK8 / MAPK9", "kind": "Protein · kinase",
      "desc": "c-Jun N-terminal kinase; the terminal <b>proapoptotic effector</b> of the GEF-H1 → RhoA → JNK axis.",
      "study": CAP},
+    {"name": "Tau", "gene": "MAPT", "kind": "Protein · microtubule-associated / scaffold",
+     "desc": "The microtubule-associated protein at the center of this review. Six CNS isoforms arise by alternative splicing (0/1/2N N-terminal inserts; <b>3R vs 4R</b> microtubule-binding repeats) — 4R stabilizes microtubules more strongly, 3R oligomerizes more readily. Its <b>intrinsically disordered</b>, heavily phosphorylated/acetylated/truncated structure lets it act far beyond microtubule stabilization: it is increasingly viewed as a <b>scaffold protein</b> that nucleates multi-protein complexes and is found at the <b>outer mitochondrial membrane, intermembrane space, and matrix</b>. Through partners spanning membrane channels, fission–fusion GTPases, and kinases, tau disrupts <b>ETC/ATP output, mitochondrial transport and distribution, fission–fusion, mitophagy, and Ca²⁺/ROS balance</b> — positioning mitochondrial dysfunction as a core, tau-driven arm of tauopathy.",
+     "study": TAUMITO},
+    {"name": "Fyn", "gene": "FYN", "kind": "Protein · Src-family tyrosine kinase",
+     "desc": "A membrane-associated <b>Src-family tyrosine kinase</b> and one of tau's best-characterized binding partners (via tau's proline-rich domain to Fyn's SH3 domain). Fyn helps target tau to postsynaptic and membrane compartments and links it to <b>NMDA-receptor signaling and excitotoxicity</b>. Its interaction with tau exemplifies tau's role as a <b>signaling scaffold</b> rather than a purely structural protein, and it phosphorylates tau on Tyr18.",
+     "study": TAUMITO},
+    {"name": "ApoE3", "gene": "APOE (ε3)", "kind": "Protein · lipid-transport apolipoprotein",
+     "desc": "The common <b>apolipoprotein E</b> isoform (contrasted with the AD risk allele ApoE4), the principal lipid/cholesterol carrier in the brain. ApoE genotype modulates <b>tau pathology and neurodegeneration</b>, and ApoE is reported among tau's interaction partners — connecting tau's interactome to <b>lipid metabolism and AD genetic risk</b>.",
+     "study": TAUMITO},
+    {"name": "VDAC1", "gene": "VDAC1", "kind": "Protein · outer-membrane channel",
+     "desc": "<b>Voltage-dependent anion channel 1</b>, the most abundant protein of the <b>outer mitochondrial membrane</b> and the main conduit for metabolites (ATP/ADP, NADH) and ions between mitochondria and cytosol. Tau binds VDAC1 and can <b>block the channel</b>, impairing metabolite exchange and contributing to bioenergetic failure; VDAC1 also participates in mitochondrial permeability-transition and apoptosis.",
+     "study": TAUMITO},
+    {"name": "Drp1", "gene": "DNM1L", "kind": "Protein · fission GTPase",
+     "desc": "<b>Dynamin-related protein 1</b>, the cytosolic GTPase that is recruited to mitochondria to drive <b>fission (division)</b>. Aberrant tau–Drp1 interaction promotes <b>excessive fragmentation</b> of the mitochondrial network, a hallmark of the fission–fusion imbalance seen in tauopathy and AD.",
+     "study": TAUMITO},
+    {"name": "Opa1", "gene": "OPA1", "kind": "Protein · fusion / cristae GTPase",
+     "desc": "<b>Optic atrophy 1</b>, an inner-membrane dynamin-family GTPase that mediates <b>inner-membrane fusion</b> and maintains <b>cristae architecture</b> (and thus respiratory-chain organization). It counterbalances Drp1; disruption of the tau–Opa1 relationship shifts the network toward fragmentation and <b>compromised cristae and bioenergetics</b>.",
+     "study": TAUMITO},
+    {"name": "Tomm40", "gene": "TOMM40", "kind": "Protein · import translocase pore",
+     "desc": "<b>Translocase of the outer membrane 40</b>, the central β-barrel channel of the <b>TOM complex</b> through which nuclear-encoded mitochondrial proteins are imported. It sits in a strong linkage-disequilibrium block with <i>APOE</i> and is an AD-associated locus; tau interaction/interference at the import pore can impair <b>mitochondrial protein import and biogenesis</b>.",
+     "study": TAUMITO},
+    {"name": "PLCγ", "gene": "PLCG1", "kind": "Protein · phospholipase / signaling enzyme",
+     "desc": "<b>Phospholipase C-gamma</b>, which hydrolyzes PIP₂ to the second messengers <b>IP₃ and DAG</b>, driving intracellular <b>Ca²⁺ release and PKC signaling</b>. Tau can bind and modulate PLCγ, tying tau's interactome to <b>calcium and lipid second-messenger pathways</b> — consistent with its dysregulation of mitochondrial Ca²⁺ handling.",
+     "study": TAUMITO},
 ]
 
 def render_entries(items, gene=False):
@@ -437,8 +515,9 @@ print("built", os.path.join(FOLDER, "proteins.html"))
 
 # ---- Portal landing page ----
 PORTAL = [
-    ("summaries.html",  "📄", "Paper Summaries",       f"{len(pages)} papers",
-     "Per-paper mechanistic summaries plus an interactive concept map of how they connect."),
+    ("summaries.html",  "📄", "Paper Summaries",
+     " · ".join(f"{c} {len(pages_by_cat[c])}" for c in CATEGORY_META),
+     "Choose a subject area (Tau or Aging), then browse per-paper summaries and an interactive concept map."),
     ("mechanisms.html", "⚙️", "Important Mechanisms",   f"{len(MECHANISMS)} entr" + ("y" if len(MECHANISMS)==1 else "ies"),
      "Key biological mechanisms to remember, each linked to its source study."),
     ("methods.html",    "🔬", "Methods",                f"{len(METHODS)} entr" + ("y" if len(METHODS)==1 else "ies"),
@@ -465,6 +544,10 @@ GITIGNORE = """# Copyrighted article PDFs — these are not ours; never publish 
 
 # Figures extracted from papers — copyrighted; keep out of the public repo
 Figures/
+
+# Local-only PDF cross-reference (names the private PDFs) — never publish
+pdf_index.py
+pdf_index.html
 
 # Python / scratch
 __pycache__/

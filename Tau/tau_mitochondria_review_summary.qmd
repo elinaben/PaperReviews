@@ -24,6 +24,22 @@ mitochondrial membrane, intermembrane space, and matrix**.
 is more prone to **oligomerization** — differences that shape aggregation and PTM
 patterns.
 
+**Tau as a scaffold protein.** Beyond microtubules, tau interacts with a wide
+variety of proteins — including **Fyn** (a Src-family kinase), **ApoE3**, and the
+mitochondrial proteins **VDAC1** (outer-membrane channel), **Drp1** (fission
+GTPase), **Opa1** (fusion/cristae GTPase), **Tomm40** (translocase import pore),
+and **PLCγ** (Tang et al. 2020; Tracy et al. 2022; Perez-Corredor et al. 2025) —
+suggesting its participation in numerous signaling pathways. As a result, tau has
+been increasingly recognized as a **scaffold protein**: rather than acting through
+a single catalytic function, its intrinsically disordered, heavily
+post-translationally-modified structure lets it **nucleate multi-protein
+complexes** and tether signaling partners to particular locations. This
+scaffolding view helps explain why tau can influence so many distinct
+mitochondrial processes at once — its partners span **membrane channels
+(VDAC1, Tomm40)**, **fission–fusion machinery (Drp1, Opa1)**, and **kinase
+signaling (Fyn, PLCγ)** — and reframes tau pathology as the **mislocalization and
+dysregulation of an interaction hub** rather than the loss of one activity.
+
 ## How tau disrupts mitochondria (the mechanisms)
 
 - **Bioenergetics.** Disrupts the **electron transport chain**, **inhibits ATP
