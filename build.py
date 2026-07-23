@@ -128,12 +128,13 @@ GRAPH_NODES = {
     "truncated_tau_mitochondria_summary.html": dict(x=815, y=205, title="Truncated tau → TRAK2", tag="Quintanilla 2020"),
     "tau_mitochondria_review_summary.html":  dict(x=705, y=460, title="Tau & mitochondria", tag="review 2026"),
     "cap_dependent_translation_summary.html": dict(x=430, y=540, title="Cap-dependent translation", tag="Ho 2021 · rocaglates"),
+    "atf2_neuron_apoptosis_summary.html":    dict(x=870, y=440, title="DLK/LZK → ATF2 → JUN", tag="Gómez-Deza 2026"),
     # Aging category
     "proNGF_APP_BFCN_summary.html":          dict(x=320, y=230, title="proNGF → APP (BFCN)", tag="Dasgupta 2024"),
     "glycation_summary.html":                dict(x=620, y=330, title="Glycation → AGEs", tag="Uceda 2024"),
 }
 # theme -> colour
-THEMES = {"p75": "#e0679a", "p150": "#e08a3c", "transport": "#4f8fe0", "mito": "#8a6fd0", "rhoa": "#3fae7a", "aging": "#c98a2b"}
+THEMES = {"p75": "#e0679a", "p150": "#e08a3c", "transport": "#4f8fe0", "mito": "#8a6fd0", "rhoa": "#3fae7a", "aging": "#c98a2b", "apop": "#d0524a"}
 GRAPH_EDGES = [
     ("p75NTR_RhoAROCK_Carlos_summary.html", "retrograde_axonal_hdac_summary.html", "p75NTR", "p75"),
     ("retrograde_axonal_hdac_summary.html", "tau_dynactin_interaction_summary.html", "dynactin-p150", "p150"),
@@ -142,6 +143,8 @@ GRAPH_EDGES = [
     ("truncated_tau_mitochondria_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("kinesin_dynein_tau_summary.html", "tau_mitochondria_review_summary.html", "mito transport", "mito"),
     ("cap_dependent_translation_summary.html", "p75NTR_RhoAROCK_Carlos_summary.html", "RhoA", "rhoa"),
+    ("kinesin_dynein_tau_summary.html", "atf2_neuron_apoptosis_summary.html", "microtubule stress", "apop"),
+    ("tau_mitochondria_review_summary.html", "atf2_neuron_apoptosis_summary.html", "microtubule stress", "apop"),
     # Aging category
     ("proNGF_APP_BFCN_summary.html", "glycation_summary.html", "aging → neurodegeneration", "aging"),
 ]
@@ -181,7 +184,8 @@ def build_svg(available, prefix=""):
         f'<span class="lg"><i style="background:{THEMES[t]}"></i>{name}</span>'
         for t, name in [("p75", "p75NTR"),
                         ("p150", "dynactin-p150"), ("transport", "axonal transport"),
-                        ("mito", "mitochondria"), ("rhoa", "RhoA"), ("aging", "aging")])
+                        ("mito", "mitochondria"), ("rhoa", "RhoA"),
+                        ("apop", "apoptosis"), ("aging", "aging")])
     return f"""<div class="mapwrap">
 <svg id="cmap" viewBox="0 0 {data['w']} {data['h']}" role="img" aria-label="Concept map of paper connections"></svg></div>
 <div class="legend">{legend}</div>
@@ -422,6 +426,7 @@ print("built", os.path.join(FOLDER, "summaries.html"))
 CAP = ("Tau/cap_dependent_translation_summary.html", "Ho 2021 · Cap-dependent translation")
 PRONGF = ("Aging/proNGF_APP_BFCN_summary.html", "Dasgupta 2024 · proNGF/p75NTR retrograde BFCN degeneration")
 TAUMITO = ("Tau/tau_mitochondria_review_summary.html", "Castillo-Casañas & Coria 2026 · Tau & mitochondria (review)")
+ATF2 = ("Tau/atf2_neuron_apoptosis_summary.html", "Gómez-Deza 2026 · ATF2 drives neuron apoptosis")
 
 MECHANISMS = [
     {"name": "Cap-dependent translation", "kind": "mechanism",
@@ -442,6 +447,27 @@ METHODS = [
     {"name": "Blocking local protein synthesis — cycloheximide", "kind": "perturbation · translation",
      "desc": "<b>How protein synthesis was blocked.</b> Cycloheximide inhibits translation <b>elongation on the 80S ribosome</b>, shutting off new protein synthesis. To block it <b>only in the axons</b>, the axon compartment of microfluidic cultures was pretreated with <b>cycloheximide (1 µg/ml, 20 min)</b> before axonal proNGF; the fluidic isolation keeps the drug off the somata, so any rescue is attributable to <b>local axonal translation</b>. Local cycloheximide protected BFCNs from both cell death and axon fragmentation. <b>Delayed</b> addition (0.5, 1, 2 h after proNGF) mapped the requirement to a <b>1–2 h window</b> — protection was lost once the drug was added after 2 h. Nascent synthesis itself was <i>visualized</i> by low-dose <b>puromycin</b> incorporation into elongating chains (SUnSET-style) and <i>captured for mass spec</i> with <b>O-propargyl-puromycin (OPP, 10 µM)</b> via click chemistry, confirming proNGF induces new axonal translation (chiefly APP).",
      "study": PRONGF},
+    {"name": "Genome-wide CRISPRi knockdown screen", "kind": "functional genomics · loss-of-function screen",
+     "desc": "<b>The workhorse of the paper — an unbiased whole-genome survival screen to find genes <i>required</i> for neurons to die.</b> Uses <b>CRISPR <i>interference</i> (CRISPRi)</b>: a catalytically dead Cas9 fused to a repressor (<b>Zim3-dCas9</b>) is guided to a gene's promoter to <b>silence transcription</b> rather than cut DNA — a titratable, reversible knockdown well-suited to essential genes in post-mitotic neurons. <b>Workflow:</b> (1) i3iPSCs stably expressing Zim3-dCas9 are transduced with a <b>pooled genome-wide dual-guide-RNA library</b> plus <b>2,500 non-targeting controls</b>, at low MOI so each cell carries one gRNA; (2) cells are selected and differentiated into <b>cortical i3Neurons (10 days)</b>; (3) neurons are challenged with <b>10 nM vincristine (48 h)</b> or DMSO; (4) <b>next-generation sequencing</b> counts gRNAs in surviving vs. control neurons — guides <b>enriched</b> in survivors mark genes whose knockdown is <b>protective</b> (i.e. required for death). <b>Analysis:</b> robust-rank-aggregation / MAGeCK-style scoring, <b>FDR ≤ 0.05</b>; the screen was run <b>twice</b> with different collection methods (209 and 119 hits) and the <b>46-gene intersection</b> taken as high-confidence. Hits were assembled into a <b>STRING-DB protein–protein interaction network</b> and <b>Gene Ontology</b>-analyzed, surfacing <b>DLK (MAP3K12), JUN, and ATF2</b> as a pro-death module. The screen is <i>positive-selection</i> (survivors are sequenced), which is what lets it read out death-<i>required</i> genes.",
+     "study": ATF2},
+    {"name": "i3Neuron differentiation (iPSC-derived human neurons)", "kind": "cell model",
+     "desc": "The human cellular substrate for the screen and mechanistic work. <b>i3</b> ('integrated, inducible, isogenic') iPSCs carry a <b>doxycycline-inducible NGN2</b> cassette that rapidly and synchronously converts them into defined neuronal types — here both <b>cortical (excitatory)</b> and <b>sensory i3Neurons</b> — giving large, genetically uniform human-neuron populations suitable for pooled genetic screens and drug treatment.",
+     "study": ATF2},
+    {"name": "Isogenic CRISPR knockout neurons (DLK / LZK / double-KO)", "kind": "genetics · validation",
+     "desc": "To validate screen hits, <b>isogenic knockout i3Neuron lines</b> were engineered — <b>DLK KO, LZK KO,</b> and <b>DLK/LZK double-KO</b> — in both cortical and sensory neurons. Comparing vincristine-induced death and transcriptional responses across these lines shows DLK and LZK act <b>cooperatively</b> (only the double-KO fully blocks the JUN transcriptional response), separating their redundant contributions.",
+     "study": ATF2},
+    {"name": "Bulk RNA-seq transcriptional profiling", "kind": "transcriptomics",
+     "desc": "Genome-wide RNA sequencing of WT vs. DLK/LZK-KO neurons after vincristine mapped the <b>injury transcriptional response</b> and pinned the regulated node: <b>JUN transcription rises</b> in WT/single-KO but not DLK/LZK double-KO, whereas <b>ATF2 mRNA stays constant</b> — evidence that ATF2 is regulated by <b>phosphorylation/activity, not abundance</b>, and acts upstream to drive JUN expression.",
+     "study": ATF2},
+    {"name": "ChIP-seq (transcription-factor DNA binding)", "kind": "genomics · protein–DNA",
+     "desc": "Chromatin immunoprecipitation sequencing tested whether <b>c-Jun phosphorylation changes its DNA binding</b>. FLAG-tagged <b>WT c-Jun</b> vs. a phospho-dead <b>c-Jun AA</b> mutant were expressed in JUN-knockdown neurons; ChIP-seq showed <b>no significant difference</b> in genome-wide binding between them — supporting the surprising conclusion that JUN <i>phosphorylation</i> is dispensable and the pathway acts through JUN <i>transcription</i> (via ATF2) instead.",
+     "study": ATF2},
+    {"name": "In vivo neuronal injury models — mTBI & optic nerve crush", "kind": "in vivo · mouse",
+     "desc": "Two independent injury paradigms confirmed the pathway in living mice: <b>mild traumatic brain injury (mTBI)</b> and <b>optic nerve crush (ONC)</b>. Using a <b>layer-V-specific Rbp4-Cre::DLK<sup>fl/fl</sup>::Sun1-sfGFP</b> system (Cre-dependent nuclear GFP reporter to identify DLK-deleted neurons), the authors showed injury raises <b>nuclear phospho-ATF2</b> in a <b>DLK-dependent</b> manner — the rise is abolished in DLK conditional-KO neurons.",
+     "study": ATF2},
+    {"name": "Pathway & transcription inhibitors (tool compounds)", "kind": "perturbation · pharmacology",
+     "desc": "A panel of small molecules dissected the cascade: <b>vincristine</b> (microtubule destabilizer, the death stimulus); the <b>DLK/LZK inhibitor GNE-3511 (DLKi)</b> and a <b>JNK inhibitor (JNKi)</b> to block the kinase relay; and two <b>transcription inhibitors — actinomycin D (ActD)</b> and the <b>CDK7 inhibitor THZ1 (CDK7i)</b> — to test whether death requires new transcription. Blocking the kinases or transcription both suppressed the p-c-Jun rise and rescued viability, placing the commitment step at a <b>transcriptional</b> level downstream of DLK/LZK-JNK.",
+     "study": ATF2},
 ]
 
 ENTITIES = [
@@ -484,6 +510,21 @@ ENTITIES = [
     {"name": "PLCγ", "gene": "PLCG1", "kind": "Protein · phospholipase / signaling enzyme",
      "desc": "<b>Phospholipase C-gamma</b>, which hydrolyzes PIP₂ to the second messengers <b>IP₃ and DAG</b>, driving intracellular <b>Ca²⁺ release and PKC signaling</b>. Tau can bind and modulate PLCγ, tying tau's interactome to <b>calcium and lipid second-messenger pathways</b> — consistent with its dysregulation of mitochondrial Ca²⁺ handling.",
      "study": TAUMITO},
+    {"name": "ATF2", "gene": "ATF2", "kind": "TF · bZIP (AP-1 family)",
+     "desc": "<b>Activating transcription factor 2</b>, a basic-leucine-zipper (bZIP) transcription factor of the AP-1 family and the <b>central discovery of this paper</b>. Previously understudied in neuronal death, ATF2 is the <b>rate-limiting transcriptional switch</b> in the DLK/LZK cascade: <b>phosphorylation of ATF2 by MAP3 kinases</b> (not a change in its mRNA level) activates it to <b>drive transcription of <i>JUN</i></b> and other TFs, committing the neuron to apoptosis. Blocking ATF2 or its phosphorylation prevents neuron death in vitro and in vivo, making it a proposed pan-neurodegeneration therapeutic target.",
+     "study": ATF2},
+    {"name": "c-Jun / JUN", "gene": "JUN", "kind": "TF · bZIP (AP-1 family)",
+     "desc": "<b>The AP-1 transcription factor c-Jun</b>, a classic effector of the DLK–JNK stress-response pathway. Here it sits <b>downstream of phospho-ATF2</b>, which <b>up-regulates <i>JUN</i> transcription</b> to execute the apoptotic program. Surprisingly, <b>c-Jun phosphorylation is dispensable</b> — a phospho-dead c-Jun (Jun AA) binds DNA like WT by ChIP-seq — so the pathway controls c-Jun mainly through its <b>abundance/transcription</b> rather than its phosphorylation.",
+     "study": ATF2},
+    {"name": "DLK", "gene": "MAP3K12", "kind": "Protein · MAP3 kinase",
+     "desc": "<b>Dual leucine zipper kinase</b>, a neuronally enriched <b>mitogen-activated protein triple kinase (MAP3K)</b> and master regulator of axon degeneration and neuron death. Activated by <b>cytoskeletal/microtubule stress</b>, it initiates the pro-death relay <b>DLK → JNK → p-ATF2 → JUN</b>. DLK inhibitors have been pursued clinically but a trial was halted for safety — a key motivation for targeting the <b>downstream ATF2 node</b> instead.",
+     "study": ATF2},
+    {"name": "LZK", "gene": "MAP3K13", "kind": "Protein · MAP3 kinase",
+     "desc": "<b>Leucine zipper kinase</b>, a close homolog of DLK sharing its catalytic and leucine-zipper domains but far less studied. It acts <b>cooperatively/redundantly with DLK</b> — only <b>DLK/LZK double-knockout</b> neurons fully lose the vincristine-induced JUN transcriptional response and death, showing both kinases feed the same ATF2-driven apoptotic switch.",
+     "study": ATF2},
+    {"name": "CDK7", "gene": "CDK7", "kind": "Protein · transcriptional kinase",
+     "desc": "<b>Cyclin-dependent kinase 7</b>, part of the general transcription factor TFIIH that phosphorylates the RNA Pol II C-terminal domain to license transcription. It appears here as a <b>mechanistic tool</b>: the CDK7 inhibitor <b>THZ1 (CDK7i)</b>, like actinomycin D, blocks new transcription and rescues neurons from vincristine — evidence that the death step requires a <b>transcriptional</b> response downstream of DLK/LZK-JNK.",
+     "study": ATF2},
 ]
 
 def render_entries(items, gene=False):

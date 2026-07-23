@@ -1,0 +1,89 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATF2 phosphorylation — a core transcriptional driver of neuron apoptosis</title><style>
+:root{--bg:#fff;--fg:#1a1a1a;--muted:#666;--accent:#7b2d8e;--line:#e5e5e5;--box:#f7f5f9;--code:#f0f0f2}
+@media(prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#e8e8ea;--muted:#a0a0a8;--accent:#c792ea;--line:#2c2c34;--box:#1e1e26;--code:#22222a}}
+*{box-sizing:border-box}
+body{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 5rem;background:var(--bg);color:var(--fg);
+font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .3rem;color:var(--accent)}
+.subtitle{color:var(--muted);font-size:1.05rem;margin:0 0 .2rem}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 2rem;border-bottom:1px solid var(--line);padding-bottom:1.2rem}
+h2{font-size:1.3rem;margin:2.4rem 0 .8rem;padding-top:.3rem;border-top:1px solid var(--line);padding-top:1.4rem}
+h2:first-of-type{border-top:none;padding-top:0}
+a{color:var(--accent)}
+strong{color:var(--fg)}
+blockquote{margin:1rem 0;padding:.6rem 1.1rem;border-left:3px solid var(--accent);background:var(--box);
+border-radius:0 6px 6px 0;color:var(--fg);font-style:italic}
+code{background:var(--code);padding:.12em .4em;border-radius:4px;font-size:.9em}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.93rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:.55rem .7rem;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.flow{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1.2rem 0;
+font-size:1rem;line-height:2;text-align:center}
+.flow sub{font-size:.72em;color:var(--muted);font-style:italic}
+.back{display:inline-block;margin-bottom:1.5rem;font-size:.9rem;text-decoration:none}
+</style></head><body>
+<a class="back" href="../summaries_tau.html">&larr; Tau summaries</a>
+<h1>ATF2 phosphorylation — a core transcriptional driver of neuron apoptosis</h1>
+<p class="subtitle">Mechanistic summary (research article)</p>
+<p class="meta">Gómez-Deza, Nebiyou, El Touny … Rocha & Le Pichon (Temple/NIH), Neuron 2026 &middot; 2026-07-23</p>
+<h2>The paper</h2>
+<p>Gómez-Deza J, Nebiyou M, El Touny LH, … Cheng KC-C, Rocha PP, Le Pichon CE.
+<em>ATF2 phosphorylation is a core transcriptional driver of neuron apoptosis.</em>
+<strong>Neuron 114:2183–2198 (June 17, 2026).</strong> <strong>Type: research article.</strong></p>
+<h2>Summary in brief</h2>
+<p>Neuron death is a shared endpoint of neurodegeneration (AD, ALS, glaucoma) and
+of injury/chemotherapy, yet the transcriptional steps that commit a neuron to
+apoptosis are poorly mapped. Using an <strong>unbiased genome-wide CRISPR-interference
+(CRISPRi) screen in human iPSC-derived neurons</strong>, the authors ask which genes are
+<em>required</em> for neurons to die after microtubule-destabilizing (cytoskeletal)
+stress. Out of the hits, three form a pro-death cascade: the MAP3 kinase <strong>DLK
+(MAP3K12)</strong> and the transcription factors <strong>JUN</strong> and — the study's focus — the
+understudied <strong>ATF2</strong> (activating transcription factor 2).</p>
+<p><strong>Central finding.</strong> <strong>Phosphorylation of ATF2 by the DLK/LZK pathway is the
+critical, rate-limiting step</strong> that converts a MAP3-kinase stress signal into a
+pro-apoptotic <em>transcriptional</em> response. Phospho-ATF2 then <strong>drives
+transcription of JUN</strong> (and other TFs). Surprisingly, <strong>JUN phosphorylation is
+not required</strong> — the transcriptional up-regulation of JUN by p-ATF2 is what
+matters. Interfering with ATF2 <strong>prevents neuronal death both in vitro and in
+vivo</strong>, nominating ATF2 as a broad therapeutic target.</p>
+<h2>The pathway (the mechanism)</h2>
+<ul>
+<li><strong>Stress input.</strong> Vincristine (or injury) <strong>destabilizes microtubules</strong> →
+  activates the neuronally enriched MAP3 kinases <strong>DLK (MAP3K12)</strong> and its
+  homolog <strong>LZK (MAP3K13)</strong>, which act cooperatively.</li>
+<li><strong>Kinase relay.</strong> DLK/LZK signal through <strong>JNK</strong>; the pathway phosphorylates
+  <strong>ATF2</strong> on key residues (nuclear p-ATF2 rises after stress).</li>
+<li><strong>Transcriptional switch.</strong> <strong>p-ATF2 up-regulates <em>JUN</em> transcription</strong> — this
+  is the step that commits the neuron to apoptosis. ATF2 RNA itself is unchanged;
+  regulation is at the level of <strong>phosphorylation/activity</strong>, not ATF2 abundance.</li>
+<li><strong>Death execution.</strong> JUN (and downstream TFs) drive the apoptotic program →
+  caspase-mediated neuron death.</li>
+<li><strong>Not required:</strong> JUN phosphorylation. ChIP-seq showed phospho-dead c-Jun (Jun
+  AA) binds DNA like WT — the DLK/LZK-JNK axis controls c-Jun mainly via
+  <strong>transcription/abundance</strong>, upstream through ATF2.</li>
+</ul>
+<div class="flow">microtubule stress → DLK/LZK (MAP3K12/13) → JNK → p-ATF2 → uparrowJUN transcription → apoptosis</div>
+
+<h2>In vivo validation</h2>
+<p>The p-ATF2 node is confirmed <strong>in living mice</strong> and across two injury paradigms:
+<strong>mild traumatic brain injury (mTBI)</strong> and <strong>optic nerve crush (ONC)</strong>. Using a
+layer-V-specific <strong>Rbp4-Cre::DLK^fl/fl^::Sun1-sfGFP</strong> system, deleting DLK
+abolished the injury-induced rise in nuclear p-ATF2 — showing the p-ATF2 signal
+is <strong>DLK-dependent</strong> in vivo, not just in culture.</p>
+<h2>Key Takeaway</h2>
+<p>ATF2 is the <strong>missing transcriptional switch</strong> in the DLK/LZK death pathway:
+MAP3-kinase stress signaling kills neurons by <strong>phosphorylating ATF2, which then
+transcribes JUN</strong>. Because DLK inhibitors have faced clinical safety limits,
+<strong>ATF2 (or its phosphorylation) is proposed as a more targeted, conserved
+intervention point</strong> across neurodegenerative and injury-driven neuron death.</p>
+<h2>Link to the other reviews</h2>
+<p>The trigger here is <strong>cytoskeletal / microtubule stress</strong> — the same axis the tau
+papers converge on. Tau pathology destabilizes microtubules and disrupts axonal
+transport (<code>tau_mitochondria_review_summary.qmd</code>,
+<code>kinesin_dynein_tau_summary.qmd</code>, <code>tau_dynactin_interaction_summary.qmd</code>); this
+study supplies the <strong>downstream transcriptional death program</strong> (DLK/LZK → JNK →
+ATF2 → JUN) that such microtubule stress can ignite, connecting cytoskeletal
+dysfunction to a defined neuron-apoptosis cascade.</p>
+</body></html>

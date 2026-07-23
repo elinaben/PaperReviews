@@ -1,0 +1,76 @@
+---
+title: "ATF2 phosphorylation — a core transcriptional driver of neuron apoptosis"
+subtitle: "Mechanistic summary (research article)"
+author: "Gómez-Deza, Nebiyou, El Touny … Rocha & Le Pichon (Temple/NIH), Neuron 2026"
+date: 2026-07-23
+format: html
+---
+
+## The paper
+
+Gómez-Deza J, Nebiyou M, El Touny LH, … Cheng KC-C, Rocha PP, Le Pichon CE.
+*ATF2 phosphorylation is a core transcriptional driver of neuron apoptosis.*
+**Neuron 114:2183–2198 (June 17, 2026).** **Type: research article.**
+
+## Summary in brief
+
+Neuron death is a shared endpoint of neurodegeneration (AD, ALS, glaucoma) and
+of injury/chemotherapy, yet the transcriptional steps that commit a neuron to
+apoptosis are poorly mapped. Using an **unbiased genome-wide CRISPR-interference
+(CRISPRi) screen in human iPSC-derived neurons**, the authors ask which genes are
+*required* for neurons to die after microtubule-destabilizing (cytoskeletal)
+stress. Out of the hits, three form a pro-death cascade: the MAP3 kinase **DLK
+(MAP3K12)** and the transcription factors **JUN** and — the study's focus — the
+understudied **ATF2** (activating transcription factor 2).
+
+**Central finding.** **Phosphorylation of ATF2 by the DLK/LZK pathway is the
+critical, rate-limiting step** that converts a MAP3-kinase stress signal into a
+pro-apoptotic *transcriptional* response. Phospho-ATF2 then **drives
+transcription of JUN** (and other TFs). Surprisingly, **JUN phosphorylation is
+not required** — the transcriptional up-regulation of JUN by p-ATF2 is what
+matters. Interfering with ATF2 **prevents neuronal death both in vitro and in
+vivo**, nominating ATF2 as a broad therapeutic target.
+
+## The pathway (the mechanism)
+
+- **Stress input.** Vincristine (or injury) **destabilizes microtubules** →
+  activates the neuronally enriched MAP3 kinases **DLK (MAP3K12)** and its
+  homolog **LZK (MAP3K13)**, which act cooperatively.
+- **Kinase relay.** DLK/LZK signal through **JNK**; the pathway phosphorylates
+  **ATF2** on key residues (nuclear p-ATF2 rises after stress).
+- **Transcriptional switch.** **p-ATF2 up-regulates *JUN* transcription** — this
+  is the step that commits the neuron to apoptosis. ATF2 RNA itself is unchanged;
+  regulation is at the level of **phosphorylation/activity**, not ATF2 abundance.
+- **Death execution.** JUN (and downstream TFs) drive the apoptotic program →
+  caspase-mediated neuron death.
+- **Not required:** JUN phosphorylation. ChIP-seq showed phospho-dead c-Jun (Jun
+  AA) binds DNA like WT — the DLK/LZK-JNK axis controls c-Jun mainly via
+  **transcription/abundance**, upstream through ATF2.
+
+$$\text{microtubule stress} \rightarrow \text{DLK/LZK (MAP3K12/13)} \rightarrow \text{JNK} \rightarrow \text{p-ATF2} \rightarrow \uparrow\text{JUN transcription} \rightarrow \text{apoptosis}$$
+
+## In vivo validation
+
+The p-ATF2 node is confirmed **in living mice** and across two injury paradigms:
+**mild traumatic brain injury (mTBI)** and **optic nerve crush (ONC)**. Using a
+layer-V-specific **Rbp4-Cre::DLK^fl/fl^::Sun1-sfGFP** system, deleting DLK
+abolished the injury-induced rise in nuclear p-ATF2 — showing the p-ATF2 signal
+is **DLK-dependent** in vivo, not just in culture.
+
+## Key Takeaway
+
+ATF2 is the **missing transcriptional switch** in the DLK/LZK death pathway:
+MAP3-kinase stress signaling kills neurons by **phosphorylating ATF2, which then
+transcribes JUN**. Because DLK inhibitors have faced clinical safety limits,
+**ATF2 (or its phosphorylation) is proposed as a more targeted, conserved
+intervention point** across neurodegenerative and injury-driven neuron death.
+
+## Link to the other reviews
+
+The trigger here is **cytoskeletal / microtubule stress** — the same axis the tau
+papers converge on. Tau pathology destabilizes microtubules and disrupts axonal
+transport (`tau_mitochondria_review_summary.qmd`,
+`kinesin_dynein_tau_summary.qmd`, `tau_dynactin_interaction_summary.qmd`); this
+study supplies the **downstream transcriptional death program** (DLK/LZK → JNK →
+ATF2 → JUN) that such microtubule stress can ignite, connecting cytoskeletal
+dysfunction to a defined neuron-apoptosis cascade.

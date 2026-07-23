@@ -8,12 +8,6 @@ Figures/
 pdf_index.py
 pdf_index.html
 
-# Large media — never commit (GitHub rejects files >100MB)
-*.mp4
-*.mov
-*.avi
-*.mkv
-
 # Python / scratch
 __pycache__/
 *.pyc
